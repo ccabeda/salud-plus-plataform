@@ -1,0 +1,225 @@
+.admin-stock-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  font-weight: 750;
+  padding: 0.85rem 1rem;
+}
+
+.admin-stock-status-danger {
+  border-color: rgba(220, 38, 38, 0.18);
+  background-color: #fef2f2;
+  color: #991b1b;
+}
+
+.admin-stock-status-success {
+  border-color: rgba(5, 150, 105, 0.2);
+  background-color: #ecfdf5;
+  color: #065f46;
+}
+
+.admin-stock-status button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border: 0;
+  border-radius: 999px;
+  background-color: rgba(153, 27, 27, 0.08);
+  color: inherit;
+}
+
+.admin-stock-status button:hover {
+  background-color: rgba(153, 27, 27, 0.14);
+}
+
+.admin-subtitle {
+  margin: 1.75rem 0 1.1rem;
+  color: #111827;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.admin-inventory-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.admin-option-card {
+  display: grid;
+  grid-template-columns: 84px 1fr 30px;
+  align-items: flex-start;
+  gap: 1.35rem;
+  padding: 1.6rem;
+  border: 1px solid #e8edf3;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 5px 16px rgba(15, 23, 42, 0.05);
+}
+
+.admin-option-card.active {
+  border-color: var(--theme-teal);
+}
+
+.admin-option-card-secondary {
+  grid-template-columns: 84px minmax(0, 1fr);
+  border-color: rgba(217, 119, 6, 0.28);
+  background: linear-gradient(180deg, #fffdf8 0%, #ffffff 100%);
+}
+
+.admin-option-icon.search {
+  width: 70px;
+  height: 70px;
+  font-size: 2rem;
+}
+
+.admin-option-icon.warning {
+  width: 70px;
+  height: 70px;
+  background: #fff7ed;
+  color: #c2410c;
+  font-size: 1.9rem;
+}
+
+.admin-option-card h3 {
+  margin: 0 0 0.75rem;
+  color: var(--theme-teal);
+  font-size: 1.28rem;
+  font-weight: 800;
+}
+
+.admin-option-card p {
+  margin: 0 0 1rem;
+  color: #5d6675;
+  line-height: 1.6;
+}
+
+.admin-option-arrow {
+  align-self: center;
+  color: #1f2937;
+  font-size: 1.45rem;
+}
+
+.admin-stock-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(140px, 1fr));
+  gap: 0.75rem;
+}
+
+.admin-delete-expired-fields {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) auto;
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.admin-delete-expired-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.admin-delete-expired-label {
+  display: inline-block;
+  margin-bottom: 0.45rem;
+  color: #64748b;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.admin-delete-expired-textarea {
+  min-height: 74px;
+  resize: none;
+  background: #f8fafc;
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.admin-result-panel {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 1.15rem;
+  border: 1px solid #b7dfd7;
+  border-radius: 8px;
+  background: #f0faf7;
+  color: #09253f;
+}
+
+.admin-result-heading {
+  display: flex;
+  align-items: center;
+  padding: 0.15rem 0.2rem;
+}
+
+.admin-result-heading span,
+.admin-result-grid span {
+  display: block;
+  color: #64748b;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.admin-result-heading strong {
+  color: #09253f;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.admin-result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.admin-result-grid div {
+  border: 1px solid rgba(11, 124, 124, 0.16);
+  border-radius: 8px;
+  background-color: #ffffff;
+  padding: 0.85rem;
+}
+
+.admin-result-grid strong {
+  display: block;
+  margin-top: 0.25rem;
+  color: #126b5f;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.admin-info-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 2rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid #d8dee6;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #64748b;
+}
+
+.admin-info-strip i {
+  font-size: 1.35rem;
+}
+
+@media (max-width: 991.98px) {
+  .admin-delete-expired-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-delete-expired-actions {
+    flex-wrap: wrap;
+  }
+}
+

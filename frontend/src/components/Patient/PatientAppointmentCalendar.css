@@ -1,0 +1,333 @@
+.patient-calendar-card {
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  padding: 28px;
+  width: min(100%, 1220px);
+  margin: 0 auto;
+  min-height: calc(100vh - 70px - 9rem);
+}
+
+.patient-calendar-heading {
+  align-items: center;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.patient-calendar-eyebrow {
+  color: #0f766e;
+  display: block;
+  
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.patient-calendar-heading h4 {
+  color: #12343b;
+  font-weight: 800;
+  margin: 3px 0 0;
+}
+
+.patient-calendar-counter {
+  align-items: center;
+  background: #e6f7f4;
+  border: 1px solid #bde9e1;
+  border-radius: 999px;
+  color: #0f766e;
+  display: inline-flex;
+  font-size: 0.9rem;
+  font-weight: 800;
+  min-height: 38px;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+
+.patient-calendar-layout {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  min-height: calc(100vh - 70px - 15rem);
+}
+
+.patient-calendar-picker-panel,
+.patient-calendar-detail-panel {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 18px;
+  min-height: 100%;
+}
+
+.patient-calendar-picker-panel {
+  position: relative;
+}
+
+.patient-appointment-inline-calendar {
+  background: transparent;
+  border: 0;
+  font-family: inherit;
+  width: 100%;
+}
+
+.patient-appointment-inline-calendar .react-datepicker {
+  background: transparent;
+  border: 0;
+  display: block;
+  font-family: inherit;
+  max-width: 100%;
+  overflow: hidden;
+  width: 100%;
+}
+
+.patient-appointment-inline-calendar .react-datepicker__month-container {
+  float: none;
+  width: 100%;
+}
+
+.patient-appointment-inline-calendar .react-datepicker__header {
+  background: transparent;
+  border: 0;
+  padding-top: 0.7rem;
+}
+
+.patient-appointment-inline-calendar .react-datepicker__current-month {
+  color: #12343b;
+  font-size: 1rem;
+  font-weight: 800;
+  margin-bottom: 12px;
+  text-transform: capitalize;
+}
+
+.patient-appointment-inline-calendar .react-datepicker__month {
+  margin: 0.35rem 0 0;
+}
+
+.patient-appointment-inline-calendar .react-datepicker__day,
+.patient-appointment-inline-calendar .react-datepicker__day-name {
+  align-items: center;
+  border-radius: 12px;
+  display: inline-flex;
+  height: 36px;
+  justify-content: center;
+  line-height: 1;
+  margin: 2px;
+  width: 36px;
+}
+
+.patient-appointment-inline-calendar .react-datepicker__day-name {
+  color: #64748b;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.patient-appointment-inline-calendar .react-datepicker__day.patient-appointment-day-empty {
+  background-color: transparent !important;
+  color: #0f172a !important;
+  font-weight: 600 !important;
+}
+
+.patient-appointment-inline-calendar .react-datepicker__day.patient-appointment-day-busy {
+  background-color: #dff6f3 !important;
+  box-shadow: inset 0 0 0 1px #a7f3d0;
+  color: #0f766e !important;
+  font-weight: 800 !important;
+}
+
+.patient-appointment-inline-calendar .react-datepicker__day.patient-appointment-day-empty:hover {
+  background-color: #e2e8f0 !important;
+  color: #334155 !important;
+}
+
+.patient-appointment-inline-calendar .react-datepicker__day.patient-appointment-day-busy:hover {
+  background-color: #ccfbf1 !important;
+  color: #115e59 !important;
+}
+
+.patient-appointment-inline-calendar .react-datepicker__day--selected,
+.patient-appointment-inline-calendar .react-datepicker__day--selected:hover,
+.patient-appointment-inline-calendar .react-datepicker__day.patient-appointment-day-selected,
+.patient-appointment-inline-calendar .react-datepicker__day.patient-appointment-day-selected:hover {
+  background-color: #0f766e !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+
+.patient-appointment-inline-calendar .react-datepicker__day--keyboard-selected:not(.react-datepicker__day--selected):not(.patient-appointment-day-selected) {
+  background-color: inherit !important;
+  color: inherit !important;
+}
+
+.patient-appointment-inline-calendar .react-datepicker__navigation {
+  top: 8px;
+}
+
+.patient-calendar-loading {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  color: #0f766e;
+  display: flex;
+  font-size: 0.88rem;
+  font-weight: 700;
+  gap: 8px;
+  justify-content: center;
+  left: 50%;
+  padding: 8px 12px;
+  position: absolute;
+  top: 12px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.patient-calendar-alert {
+  align-items: center;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 14px;
+  color: #9a3412;
+  display: flex;
+  font-weight: 700;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+}
+
+.patient-calendar-detail-heading {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  text-transform: capitalize;
+}
+
+.patient-calendar-detail-heading span {
+  color: #12343b;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.patient-calendar-detail-heading strong {
+  align-items: center;
+  background: #12343b;
+  border-radius: 999px;
+  color: #ffffff;
+  display: inline-flex;
+  height: 32px;
+  justify-content: center;
+  min-width: 32px;
+  padding: 0 10px;
+}
+
+.patient-calendar-empty {
+  align-items: center;
+  color: #64748b;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: center;
+  min-height: 260px;
+  text-align: center;
+}
+
+.patient-calendar-empty i {
+  color: #0f766e;
+  font-size: 2rem;
+}
+
+.patient-calendar-empty p {
+  font-weight: 700;
+  margin: 0;
+}
+
+.patient-calendar-appointment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100vh - 70px - 20rem);
+  min-height: 260px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.patient-calendar-appointment {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+}
+
+.patient-calendar-time {
+  align-items: center;
+  color: #0f766e;
+  display: flex;
+  font-weight: 800;
+  gap: 8px;
+}
+
+.patient-calendar-professional {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.patient-calendar-professional strong {
+  color: #12343b;
+  font-size: 1rem;
+}
+
+.patient-calendar-professional span {
+  color: #64748b;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.patient-calendar-status {
+  align-self: start;
+  background: #ecfdf5;
+  border-radius: 999px;
+  color: #166534;
+  font-size: 0.78rem;
+  font-weight: 800;
+  justify-self: start;
+  padding: 6px 10px;
+}
+
+@media (max-width: 991px) {
+  .patient-calendar-card {
+    min-height: auto;
+  }
+
+  .patient-calendar-layout {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .patient-calendar-appointment-list {
+    max-height: none;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 575px) {
+  .patient-calendar-card {
+    padding: 18px;
+  }
+
+  .patient-calendar-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .patient-appointment-inline-calendar .react-datepicker__day,
+  .patient-appointment-inline-calendar .react-datepicker__day-name {
+    height: 32px;
+    width: 32px;
+  }
+}

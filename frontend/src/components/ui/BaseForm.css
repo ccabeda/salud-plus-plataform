@@ -1,0 +1,30 @@
+.base-form-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.base-form-header {
+  margin-bottom: 1rem;
+}
+
+.base-form-subtitle {
+  color: #64748b;
+  font-size: 0.8rem;
+  line-height: 1.25;
+}
+
+.base-form-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 576px) {
+  .base-form-actions {
+    flex-direction: column;
+  }
+
+  .base-form-actions .btn {
+    width: 100%;
+  }
+}

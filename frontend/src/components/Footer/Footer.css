@@ -1,0 +1,13 @@
+.app-footer {
+  flex-shrink: 0;
+  width: 100%;
+  padding: 0 24px 18px;
+  text-align: center;
+}
+
+.app-footer p {
+  margin: 4px 0 0;
+  color: rgba(51, 65, 85, 0.56);
+  font-size: 11px;
+  line-height: 1.35;
+}

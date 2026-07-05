@@ -1,0 +1,31 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# frontend builds
+frontend/dist/
+frontend/build/
+frontend/.vite/
+
+# dotnet builds
+**/bin/
+**/obj/
+**/.vs/
+
+# local config and secrets
+**/appsettings.json
+**/appsettings.Development.json
+**/*.csproj.user
+.env
+.env.*
+
+# logs and temporary files
+*.log
+*.err.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

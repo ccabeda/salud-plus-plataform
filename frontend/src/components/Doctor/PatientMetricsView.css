@@ -1,0 +1,341 @@
+.patient-metrics-chart-container {
+  width: 100%;
+  height: 350px;
+}
+
+.patient-metrics-worsening-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  border: 1px solid rgba(234, 88, 12, 0.2);
+  border-left: 4px solid #ea580c;
+  border-radius: 18px;
+  background: #fff7ed;
+  box-shadow: 0 12px 28px rgba(234, 88, 12, 0.12);
+  color: #7c2d12;
+  padding: 0.9rem 1rem;
+}
+
+.patient-metrics-worsening-alert i {
+  flex: 0 0 auto;
+  color: #ea580c;
+  font-size: 1.35rem;
+}
+
+.patient-metrics-worsening-alert h6 {
+  margin: 0 0 0.15rem;
+  color: #9a3412;
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.patient-metrics-worsening-alert p {
+  margin: 0;
+  color: #7c2d12;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.patient-metrics-period-nav,
+.patient-metrics-history-period-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.patient-metrics-period-nav {
+  margin-top: 1rem;
+  padding: 0.85rem 0 0.15rem;
+}
+
+.patient-metrics-history-period-nav {
+  flex: 0 0 auto;
+  padding: 0.85rem 0 1rem;
+  border-bottom: 1px solid #dbe5ec;
+}
+
+.patient-metrics-period-label {
+  color: #334155;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.patient-metrics-history-trigger {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.patient-metrics-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1080;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(15, 23, 42, 0.5);
+}
+
+.patient-metrics-history-modal {
+  width: min(100%, 980px);
+  height: min(88vh, 920px);
+  max-height: min(88vh, 920px);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #dbe5ec;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+  box-shadow: 0 28px 60px rgba(15, 23, 42, 0.24);
+  padding: 1.35rem 1.35rem 1.5rem;
+}
+
+.patient-metrics-medical-modal {
+  width: min(100%, 860px);
+  max-height: min(88vh, 900px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #dbe5ec;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+  box-shadow: 0 28px 60px rgba(15, 23, 42, 0.24);
+  padding: 1.35rem 1.35rem 1.5rem;
+}
+
+.patient-metrics-history-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.patient-metrics-history-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 1rem;
+  padding-right: 0.35rem;
+  scrollbar-gutter: stable;
+}
+
+.patient-metrics-history-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.patient-metrics-history-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.patient-metrics-history-list::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+.patient-metrics-history-list::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.patient-metrics-history-item {
+  border: 1px solid #dbe5ec;
+  border-radius: 18px;
+  background: #ffffff;
+  overflow: visible;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.patient-metrics-history-item.is-expanded {
+  border-color: rgba(4, 180, 180, 0.34);
+  box-shadow: 0 14px 28px rgba(9, 37, 63, 0.08);
+}
+
+.patient-metrics-history-summary {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.patient-metrics-history-summary-main,
+.patient-metrics-history-summary-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.patient-metrics-history-summary-main strong {
+  color: #0f172a;
+  font-size: 0.96rem;
+}
+
+.patient-metrics-history-summary-main span {
+  color: #64748b;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.patient-metrics-history-detail {
+  display: block;
+  min-height: 0;
+  max-height: min(52vh, 520px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 0 1.1rem 1.1rem;
+  border-top: 1px solid #e2e8f0;
+  scrollbar-gutter: stable;
+}
+
+.patient-metrics-history-detail::-webkit-scrollbar {
+  width: 8px;
+}
+
+.patient-metrics-history-detail::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.patient-metrics-history-detail::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+.patient-metrics-history-detail::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.patient-metrics-empty-detail {
+  margin-top: 1rem;
+  border: 1px dashed #cbd5e1;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 1rem;
+}
+
+.patient-metrics-medical-list {
+  flex: 1 1 auto;
+  min-height: 180px;
+  max-height: 38vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding-right: 0.35rem;
+  scrollbar-gutter: stable;
+}
+
+.patient-metrics-medical-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.patient-metrics-medical-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.patient-metrics-medical-list::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+.patient-metrics-medical-list::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.patient-metrics-medical-item {
+  border: 1px solid #dbe5ec;
+  border-radius: 18px;
+  background: #ffffff;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
+}
+
+.patient-metrics-medical-date {
+  display: block;
+  color: #0f766e;
+  font-size: 0.82rem;
+  font-weight: 800;
+  margin-bottom: 0.45rem;
+}
+
+.patient-metrics-medical-details {
+  margin: 0;
+  color: #334155;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.patient-metrics-medical-form {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #dbe5ec;
+}
+
+.patient-metrics-medical-form textarea {
+  min-height: 120px;
+  resize: none;
+}
+
+.recharts-default-tooltip {
+  border-radius: 12px !important;
+  border: 1px solid #e5e7eb !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+}
+
+.recharts-legend-wrapper {
+  font-size: 13px !important;
+}
+
+@media (max-width: 991.98px) {
+  .patient-metrics-history-summary {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 576px) {
+  .patient-metrics-period-nav,
+  .patient-metrics-history-period-nav {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .patient-metrics-period-label {
+    order: -1;
+  }
+
+  .patient-metrics-history-modal {
+    padding: 1rem;
+  }
+
+  .patient-metrics-medical-modal {
+    padding: 1rem;
+  }
+}

@@ -1,0 +1,79 @@
+:root {
+  --sidebar-bg: #09253f;
+  --sidebar-hover: #123e69;
+  --sidebar-active-indicator: #04b4b4;
+  --header-bg: #ffffff;
+  --theme-teal: #0b7c7c;
+  --theme-teal-hover: #096363;
+  --bg-main: #f0f4f8;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-main);
+  color: #333333;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.transition-all-custom {
+  transition: all 0.2s ease-in-out;
+}
+
+.bg-workspace {
+  background-color: #f0f4f8;
+}
+
+.welcome-card {
+  max-width: 520px;
+  border-color: #e2e8f0 !important;
+}
+
+.welcome-icon-circle {
+  width: 80px;
+  height: 80px;
+  background-color: rgba(4, 180, 180, 0.1);
+  color: var(--theme-teal);
+}
+
+.welcome-title {
+  color: #09253f;
+}
+
+.welcome-text {
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.welcome-badge {
+  background-color: #e2e8f0;
+  color: #334155;
+  font-size: 0.85rem;
+}
+
+.text-teal-custom {
+  color: var(--theme-teal);
+}

@@ -1,0 +1,161 @@
+.header-container {
+  height: 70px;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.header-logo-text {
+  border: 0;
+  background: transparent;
+  color: #09253f;
+  font-size: 1.5rem;
+  padding: 0;
+}
+
+.header-logo-plus {
+  color: #04b4b4;
+}
+
+.header-logo-link {
+  cursor: pointer;
+}
+
+.header-logo-link:hover {
+  color: #0b7c7c;
+}
+
+.header-actions {
+  margin-left: auto;
+}
+
+.header-date-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  background-color: #f8fafc;
+  color: #334155;
+  padding: 0.45rem 0.75rem;
+}
+
+.header-date-badge i {
+  color: var(--theme-teal);
+  font-size: 1.05rem;
+}
+
+.header-date-badge div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.header-date-badge span {
+  color: #64748b;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.header-date-badge strong {
+  color: #09253f;
+  font-size: 0.86rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.header-welcome-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1.5px dashed #04b4b4;
+  color: #334155;
+  font-weight: 500;
+}
+
+.header-welcome-text {
+  font-size: 0.98rem;
+  color: #09253f;
+  white-space: nowrap;
+}
+
+.btn-salud {
+  background-color: var(--theme-teal) !important;
+  color: #ffffff !important;
+  font-size: 0.9rem;
+  letter-spacing: 0.5px;
+  border: none;
+}
+
+.btn-salud:hover {
+  background-color: var(--theme-teal-hover) !important;
+}
+
+@media (max-width: 991.98px) {
+  .header-container {
+    height: auto;
+    padding: 0.85rem 1rem;
+    align-items: flex-start !important;
+    gap: 0.5rem;
+  }
+
+  .header-logo-text {
+    font-size: 1.25rem;
+  }
+
+  .header-actions {
+    width: 100%;
+    margin-left: 0;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .header-date-badge {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.45rem 0.65rem;
+  }
+
+  .header-date-badge strong {
+    white-space: normal;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .header-container {
+    padding: 0.7rem 0.85rem;
+  }
+
+  .header-actions {
+    gap: 0.5rem !important;
+  }
+
+  .header-date-badge {
+    padding: 0.4rem 0.55rem;
+    border-radius: 10px;
+  }
+
+  .header-date-badge i {
+    font-size: 0.95rem;
+  }
+
+  .header-date-badge span {
+    font-size: 0.66rem;
+  }
+
+  .header-date-badge strong {
+    font-size: 0.76rem;
+    line-height: 1.15;
+  }
+
+  .header-welcome-badge {
+    padding: 0.55rem 0.75rem !important;
+  }
+
+  .header-welcome-text {
+    white-space: normal;
+    font-size: 0.86rem;
+  }
+}

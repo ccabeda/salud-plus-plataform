@@ -1,0 +1,666 @@
+.doctor-calendar-card {
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  padding: 28px;
+}
+
+.doctor-calendar-heading {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.doctor-calendar-eyebrow {
+  color: #0f766e;
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.doctor-calendar-heading h4 {
+  color: #12343b;
+  font-weight: 800;
+  margin: 3px 0 0;
+}
+
+.doctor-calendar-counter {
+  align-items: center;
+  background: #e6f7f4;
+  border: 1px solid #bde9e1;
+  border-radius: 999px;
+  color: #0f766e;
+  display: inline-flex;
+  font-size: 0.9rem;
+  font-weight: 800;
+  min-height: 38px;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+
+.doctor-calendar-heading-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.doctor-calendar-block-button {
+  align-items: center;
+  background: #12343b;
+  border: 0;
+  border-radius: 999px;
+  color: #ffffff;
+  display: inline-flex;
+  font-size: 0.9rem;
+  font-weight: 800;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 16px;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.doctor-calendar-block-button:hover {
+  background: #0f766e;
+  transform: translateY(-1px);
+}
+
+.doctor-calendar-layout {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+}
+
+.doctor-calendar-picker-panel,
+.doctor-calendar-detail-panel {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 18px;
+}
+
+.doctor-calendar-picker-panel {
+  position: relative;
+}
+
+.doctor-appointment-inline-calendar {
+  background: transparent;
+  border: 0;
+  font-family: inherit;
+  width: 100%;
+}
+
+.doctor-appointment-inline-calendar .react-datepicker {
+  background: transparent;
+  border: 0;
+  display: block;
+  font-family: inherit;
+  max-width: 100%;
+  overflow: hidden;
+  width: 100%;
+}
+
+.doctor-appointment-inline-calendar .react-datepicker__month-container {
+  float: none;
+  width: 100%;
+}
+
+.doctor-appointment-inline-calendar .react-datepicker__header {
+  background: transparent;
+  border: 0;
+  padding-top: 0.7rem;
+}
+
+.doctor-appointment-inline-calendar .react-datepicker__current-month {
+  color: #12343b;
+  font-size: 1rem;
+  font-weight: 800;
+  margin-bottom: 12px;
+  text-transform: capitalize;
+}
+
+.doctor-appointment-inline-calendar .react-datepicker__month {
+  margin: 0.35rem 0 0;
+}
+
+.doctor-appointment-inline-calendar .react-datepicker__day,
+.doctor-appointment-inline-calendar .react-datepicker__day-name {
+  align-items: center;
+  border-radius: 12px;
+  display: inline-flex;
+  height: 36px;
+  justify-content: center;
+  line-height: 1;
+  margin: 2px;
+  width: 36px;
+}
+
+.doctor-appointment-inline-calendar .react-datepicker__day-name {
+  color: #64748b;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.doctor-appointment-inline-calendar .react-datepicker__day.appointment-day-working {
+  background-color: transparent !important;
+  color: #111827 !important;
+  cursor: pointer;
+  font-weight: 600 !important;
+}
+
+.doctor-appointment-inline-calendar .react-datepicker__day.appointment-day-busy {
+  background-color: #fff7ed !important;
+  color: #9a3412 !important;
+  cursor: pointer;
+  font-weight: 800 !important;
+  box-shadow: inset 0 0 0 1px #fed7aa;
+}
+
+.doctor-appointment-inline-calendar .react-datepicker__day.appointment-day-working:hover {
+  background-color: #e2e8f0 !important;
+  color: #334155 !important;
+}
+
+.doctor-appointment-inline-calendar .react-datepicker__day.appointment-day-off,
+.doctor-appointment-inline-calendar .react-datepicker__day.appointment-day-off:hover {
+  background-color: #f8fafc !important;
+  color: #94a3b8 !important;
+  cursor: default !important;
+  font-weight: 600 !important;
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+.doctor-appointment-inline-calendar .react-datepicker__day.appointment-day-busy:hover {
+  background-color: #ffedd5 !important;
+  color: #9a3412 !important;
+}
+
+.doctor-appointment-inline-calendar .react-datepicker__day--selected,
+.doctor-appointment-inline-calendar .react-datepicker__day--selected:hover,
+.doctor-appointment-inline-calendar .react-datepicker__day.appointment-day-selected,
+.doctor-appointment-inline-calendar .react-datepicker__day.appointment-day-selected:hover {
+  background-color: #0f766e !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  box-shadow: none;
+}
+
+.doctor-appointment-inline-calendar .react-datepicker__day--keyboard-selected:not(.react-datepicker__day--selected):not(.appointment-day-selected) {
+  background-color: inherit !important;
+  color: inherit !important;
+}
+
+.doctor-appointment-inline-calendar .react-datepicker__day--keyboard-selected.appointment-day-working:not(.react-datepicker__day--selected):not(.appointment-day-selected) {
+  background-color: transparent !important;
+  color: #111827 !important;
+}
+
+.doctor-appointment-inline-calendar .react-datepicker__day--keyboard-selected.appointment-day-busy:not(.react-datepicker__day--selected):not(.appointment-day-selected) {
+  background-color: #fff7ed !important;
+  color: #9a3412 !important;
+}
+
+.doctor-appointment-inline-calendar .react-datepicker__day--disabled,
+.doctor-appointment-inline-calendar .react-datepicker__day--disabled:hover {
+  background-color: #f8fafc !important;
+  color: #94a3b8 !important;
+  cursor: default !important;
+  font-weight: 600 !important;
+  opacity: 0.45;
+}
+
+.doctor-appointment-inline-calendar .react-datepicker__navigation {
+  top: 8px;
+}
+
+.doctor-calendar-loading {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  color: #0f766e;
+  display: flex;
+  font-size: 0.88rem;
+  font-weight: 700;
+  gap: 8px;
+  justify-content: center;
+  left: 50%;
+  padding: 8px 12px;
+  position: absolute;
+  top: 12px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.doctor-calendar-alert {
+  align-items: center;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 14px;
+  color: #9a3412;
+  display: flex;
+  font-weight: 700;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+}
+
+.doctor-calendar-detail-heading {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  text-transform: capitalize;
+}
+
+.doctor-calendar-detail-heading span {
+  color: #12343b;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.doctor-calendar-detail-heading strong {
+  align-items: center;
+  background: #12343b;
+  border-radius: 999px;
+  color: #ffffff;
+  display: inline-flex;
+  height: 32px;
+  justify-content: center;
+  min-width: 32px;
+  padding: 0 10px;
+}
+
+.doctor-calendar-empty {
+  align-items: center;
+  color: #64748b;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: center;
+  min-height: 260px;
+  text-align: center;
+}
+
+.doctor-calendar-empty i {
+  color: #0f766e;
+  font-size: 2rem;
+}
+
+.doctor-calendar-empty p {
+  font-weight: 700;
+  margin: 0;
+}
+
+.doctor-calendar-appointment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 430px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.doctor-calendar-appointment {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+}
+
+.doctor-calendar-time {
+  align-items: center;
+  color: #0f766e;
+  display: flex;
+  font-weight: 800;
+  gap: 8px;
+}
+
+.doctor-calendar-patient {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.doctor-calendar-patient strong {
+  color: #12343b;
+  font-size: 1rem;
+}
+
+.doctor-calendar-patient span,
+.doctor-calendar-extra span {
+  color: #64748b;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.doctor-calendar-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.doctor-calendar-extra span {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+}
+
+.doctor-calendar-status {
+  align-self: start;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  justify-self: start;
+  padding: 6px 10px;
+}
+
+.doctor-calendar-status-pendiente {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.doctor-calendar-status-presente {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.doctor-calendar-status-realizado {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.doctor-calendar-status-bloqueado {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.doctor-calendar-modal-backdrop {
+  align-items: center;
+  background: rgba(15, 23, 42, 0.48);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 24px;
+  position: fixed;
+  z-index: 1050;
+}
+
+.doctor-calendar-modal {
+  background: #ffffff;
+  border-radius: 22px;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.26);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 620px;
+  padding: 24px;
+  width: min(100%, 620px);
+}
+
+.doctor-calendar-modal-header {
+  align-items: flex-start;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.doctor-calendar-modal-header span {
+  color: #0f766e;
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.doctor-calendar-modal-header h5 {
+  color: #12343b;
+  font-weight: 800;
+  margin: 2px 0 0;
+}
+
+.doctor-calendar-modal-close {
+  align-items: center;
+  background: #f1f5f9;
+  border: 0;
+  border-radius: 999px;
+  color: #475569;
+  display: inline-flex;
+  height: 36px;
+  justify-content: center;
+  width: 36px;
+}
+
+.doctor-calendar-modal-close:hover:not(:disabled) {
+  background: #e2e8f0;
+  color: #12343b;
+}
+
+.doctor-calendar-modal-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.doctor-calendar-modal label {
+  color: #475569;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.86rem;
+  font-weight: 800;
+  gap: 7px;
+}
+
+.doctor-calendar-modal textarea {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  color: #12343b;
+  font: inherit;
+  font-weight: 700;
+  min-height: 44px;
+  outline: none;
+  padding: 10px 12px;
+}
+
+.doctor-calendar-modal textarea {
+  max-height: 120px;
+  min-height: 92px;
+  resize: none;
+}
+
+.doctor-calendar-modal textarea:focus {
+  background: #ffffff;
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+}
+
+.doctor-calendar-modal textarea.is-invalid {
+  border-color: #dc2626;
+}
+
+.doctor-calendar-modal small {
+  color: #dc2626;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.doctor-calendar-select {
+  position: relative;
+}
+
+.doctor-calendar-select-trigger {
+  align-items: center;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  color: #12343b;
+  display: flex;
+  font-size: 0.92rem;
+  font-weight: 800;
+  gap: 10px;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 10px 12px;
+  text-align: left;
+  width: 100%;
+}
+
+.doctor-calendar-select-trigger:hover,
+.doctor-calendar-select.is-open .doctor-calendar-select-trigger {
+  background: #ffffff;
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+}
+
+.doctor-calendar-select-trigger.is-invalid {
+  border-color: #dc2626;
+}
+
+.doctor-calendar-select-placeholder {
+  color: #94a3b8;
+}
+
+.doctor-calendar-select.is-disabled .doctor-calendar-select-trigger {
+  cursor: default;
+  opacity: 0.68;
+}
+
+.doctor-calendar-select-menu {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+  left: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 6px;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 1060;
+}
+
+.doctor-calendar-select-option {
+  align-items: flex-start;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  color: #334155;
+  display: flex;
+  flex-direction: column;
+  font-weight: 800;
+  gap: 2px;
+  padding: 9px 10px;
+  text-align: left;
+  width: 100%;
+}
+
+.doctor-calendar-select-option:hover {
+  background: #ecfdf5;
+  color: #0f766e;
+}
+
+.doctor-calendar-select-option.is-selected {
+  background: #0f766e;
+  color: #ffffff;
+}
+
+.doctor-calendar-select-option small {
+  color: #64748b;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.doctor-calendar-select-option.is-selected small {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.doctor-calendar-select-empty {
+  color: #94a3b8;
+  font-size: 0.86rem;
+  font-weight: 800;
+  padding: 10px;
+}
+
+.doctor-calendar-modal-message {
+  border-radius: 14px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  padding: 11px 13px;
+}
+
+.doctor-calendar-modal-message-danger {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+.doctor-calendar-modal-message-success {
+  background: #ecfdf5;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+.doctor-calendar-modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+@media (max-width: 991px) {
+  .doctor-calendar-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 575px) {
+  .doctor-calendar-card {
+    padding: 18px;
+  }
+
+  .doctor-calendar-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .doctor-calendar-heading-actions,
+  .doctor-calendar-block-button,
+  .doctor-calendar-counter {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .doctor-appointment-inline-calendar .react-datepicker__day,
+  .doctor-appointment-inline-calendar .react-datepicker__day-name {
+    height: 32px;
+    width: 32px;
+  }
+
+  .doctor-calendar-modal {
+    padding: 20px;
+  }
+
+  .doctor-calendar-modal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .doctor-calendar-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .doctor-calendar-modal-actions .btn {
+    width: 100%;
+  }
+}

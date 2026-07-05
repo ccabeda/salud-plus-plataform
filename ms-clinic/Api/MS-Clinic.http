@@ -1,0 +1,6 @@
+@MS_User_HostAddress = https://localhost:7001
+
+GET {{MS_User_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

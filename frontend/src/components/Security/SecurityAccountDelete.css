@@ -1,0 +1,83 @@
+.security-account-section {
+  max-width: 780px;
+}
+
+.security-account-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+  padding: 1.6rem;
+  border: 1px solid #fee2e2;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+}
+
+.security-account-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 1.7rem;
+}
+
+.security-account-card h1 {
+  margin: 0.2rem 0 0;
+  color: #dc2626;
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.security-account-card p {
+  margin: 0.65rem 0 1.1rem;
+  color: #64748b;
+  font-weight: 650;
+}
+
+.security-account-delete-button {
+  border-radius: 8px;
+  font-weight: 800;
+}
+
+.security-account-confirmation {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 460px;
+  padding: 1rem;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+}
+
+.security-account-confirmation strong {
+  color: #991b1b;
+  font-size: 1rem;
+}
+
+.security-account-confirmation span {
+  color: #7f1d1d;
+  font-weight: 650;
+}
+
+.security-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.35rem;
+}
+
+.security-account-cancel-button {
+  border-radius: 8px;
+  font-weight: 800;
+}
+
+@media (max-width: 720px) {
+  .security-account-card {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,29 @@
+.field-error {
+  display: block;
+  margin-top: 0.35rem;
+  color: #b91c1c;
+  font-size: 0.78rem;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.form-control[aria-invalid="true"] {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 0.18rem rgba(220, 38, 38, 0.1);
+}
+
+.patient-password-toggle {
+  min-width: 46px;
+  border: 1px solid #b7ecec;
+  background-color: #f0fdfd;
+  color: var(--theme-teal);
+  font-size: 1rem;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.patient-password-toggle:hover,
+.patient-password-toggle:focus {
+  border-color: var(--theme-teal);
+  background-color: var(--theme-teal);
+  color: #ffffff;
+}

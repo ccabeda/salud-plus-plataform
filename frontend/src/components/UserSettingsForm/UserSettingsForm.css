@@ -1,0 +1,17 @@
+.user-settings-card {
+  width: min(100%, 620px);
+  margin: 0 auto;
+  text-align: center;
+}
+
+.user-settings-form {
+  width: min(100%, 420px);
+  margin: 0 auto;
+  text-align: left;
+}
+
+.user-settings-form .btn {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+}
