@@ -1,71 +1,109 @@
 # MS-Clinic
-<img width="157" height="133" alt="image" src="https://github.com/user-attachments/assets/7ab9e6a9-6deb-4405-b57c-7bb347e18381" />
 
-Microservicio de gestion de clinicas, medicamentos, inventario y pagos del sistema Salud+.
+Microservicio centralizado de clinicas, medicamentos, inventario, pagos y reportes administrativos del sistema Salud+.
+
+## Responsabilidad
+
+Este servicio administra:
+
+- Clinicas y sedes.
+- Relacion entre clinicas y administradores.
+- Medicamentos.
+- Inventario por clinica.
+- Stock, vencimientos y bajo inventario.
+- Pagos de turnos.
+- Ingresos mensuales.
+- Reportes Excel.
+- Notificaciones de medicamentos vencidos.
+
+## Puerto local
+
+```text
+https://localhost:7001/swagger
+```
 
 ## Stack
 
-.NET 8 + EF Core + SQL Server + FuzzySharp + MailKit + ClosedXML + JWT Bearer
+- .NET 8
+- ASP.NET Core
+- Entity Framework Core
+- SQL Server
+- JWT Bearer Authentication
+- FuzzySharp
+- MailKit
+- ClosedXML
+- Swagger / OpenAPI
 
-## Que maneja
+## Estructura
 
-- **Clinicas**: Registro y consulta de clinicas. Al crear una clinica, crea automaticamente las service accounts en MS-User
-- **Medicamentos**: CRUD de medicamentos con busqueda difusa (FuzzySharp) para autocompletado
-- **Inventario**: Stock de medicamentos por clinica con fecha de vencimiento. Control de medicamentos vencidos
-- **Pagos**: Registro de pagos de turnos, consulta a MS-Appointment y MS-History para calcular montos y descuentos. Reporte de ingresos mensuales
-- **Notificaciones**: Background job semanal que notifica por email sobre medicamentos vencidos
-- **Reportes Excel**: Generacion de reportes de pagos e ingresos usando ClosedXML
-
-## Estructura de carpetas
-
-```
-MS-Clinic/
-├── Api/                          # Presentacion
-│   ├── Controllers/              # Clinic, Medicine, ClinicMedicine, Payment
-│   ├── Helpers/                  # ClinicIdHelper
-│   └── Program.cs
-├── Application/                  # Casos de uso
-│   ├── DTOs/                     # Request/Response objects
-│   ├── Interfaces/               # IRepositories, IHandlers, IServices (Email, Excel, Microservices)
-│   └── UseCases/
-│       ├── Clinics/              # Create, GetAll, GetById
-│       ├── Medicines/            # Create, GetAll, GetById, SearchFuzzy
-│       ├── ClinicsMedicines/     # Create, GetStock, Delete, DeleteExpired, Notifications
-│       └── Payments/             # CreatePayment, GetMonthlyIncome
-├── Domain/                       # Entidades
-│   ├── Entities/                 # Clinic, Medicine, ClinicMedicine, Payment
-│   └── Enums/                    # MedicineUnit
-└── Infrastructure/               # Persistencia y servicios
-    ├── BackgroundJobs/           # ExpiredMedicineBackground
-    ├── Persistence/              # DbContext, Configurations, Migrations, DataSeeder
-    ├── Repositories/             # Clinic, Medicine, ClinicMedicine, Payment + UnitOfWork
-    └── Services/
-        ├── Email/                # EmailService (MailKit)
-        ├── Excel/                # ExcelReportService (ClosedXML)
-        └── Microservices/        # MicroserviceUser, MicroserviceAppointment, MicroserviceHistory
+```text
+ms-clinic/
+  Api/             Controllers, middleware, helpers, extensions y Program.cs
+  Application/     DTOs, interfaces, servicios y casos de uso
+  Domain/          Entidades, enums y excepciones
+  Infrastructure/  DbContext, repositorios, seeds, migraciones, jobs y servicios externos
 ```
 
 ## Endpoints principales
 
 Base: `/api/v1`
 
-| Ruta | Descripcion |
+| Ruta | Uso |
 |---|---|
-| `POST /Clinic` | Crear clinica (crea service accounts en MS-User) |
-| `GET /Clinic` | Listar clinicas |
-| `GET /Clinic/{id}` | Clinica por ID |
-| `POST /Medicine` | Crear medicamento |
-| `GET /Medicine` | Listar medicamentos |
-| `GET /Medicine/{id}` | Medicamento por ID |
-| `GET /Medicine/autocomplete-fuzzy?query=` | Busqueda difusa |
-| `POST /ClinicMedicine` | Asociar medicamento a clinica |
-| `GET /ClinicMedicine/{clinicId}/medicines/{medicineId}/stock` | Consultar stock |
-| `DELETE /ClinicMedicine/expired/{clinicId}` | Eliminar vencidos |
-| `POST /Payment` | Crear pago |
-| `GET /Payment/monthly-income` | Ingresos mensuales |
+| `POST /clinics` | Crear clinica |
+| `GET /clinics` | Listar clinicas |
+| `GET /clinics/{id}` | Obtener clinica |
+| `POST /medicines` | Crear medicamento |
+| `GET /medicines` | Listar medicamentos |
+| `GET /medicines/{id}` | Obtener medicamento |
+| `GET /medicines/autocomplete-fuzzy` | Buscar medicamentos por coincidencia |
+| `POST /clinic-medicines` | Crear inventario de medicamento por clinica |
+| `GET /clinic-medicines/{clinicId}/medicines/{medicineId}/stock` | Consultar stock especifico |
+| `DELETE /clinic-medicines/expired/{clinicId}` | Eliminar medicamentos vencidos |
+| `POST /payments` | Registrar pago de turno |
+| `GET /payments/monthly-income` | Consultar ingresos mensuales |
 
-## Interaccion con otros microservicios
+## Integracion con otros servicios
 
-- **MS-User**: Crea ClinicWorker accounts al registrar una nueva clinica. Consulta datos de usuarios
-- **MS-Appointment**: Obtiene detalle del turno para calcular montos de pago
-- **MS-History**: Consulta audit logs del paciente para determinar nivel/fidelidad y descuentos
+- `MS-User`: consulta datos de administradores y crea cuentas internas de servicio.
+- `MS-Appointment`: consulta informacion de turnos y marca pagos cuando corresponde.
+- `MS-History`: consulta auditoria y datos relacionados a beneficios del paciente.
+- Frontend: consume clinicas, medicamentos, inventario, pagos y dashboard administrativo.
+
+## Background jobs
+
+- Control de medicamentos vencidos.
+- Notificacion por email segun configuracion.
+- Intervalos configurables desde `appsettings` o secretos locales.
+
+## Configuracion
+
+Los valores sensibles deben ir en `dotnet user-secrets`, variables de entorno o archivos locales ignorados:
+
+- Connection string.
+- Clave JWT.
+- SMTP.
+- URLs de microservicios externos.
+- Credenciales de service accounts.
+
+Ejemplo:
+
+```powershell
+cd ms-clinic\Api
+dotnet user-secrets init
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Database=SaludClinic;Trusted_Connection=True;TrustServerCertificate=True"
+```
+
+## Comandos
+
+```powershell
+dotnet restore .\ms-clinic\MS-Clinic.slnx
+dotnet build .\ms-clinic\Api\Api.csproj
+dotnet run --project .\ms-clinic\Api\Api.csproj
+```
+
+## Notas tecnicas
+
+- Los pagos dependen de contratos con Appointment, User e History.
+- La busqueda difusa de medicamentos esta pensada para mejorar la carga de inventario desde frontend.
+- El inventario se modela por clinica, no como stock global.

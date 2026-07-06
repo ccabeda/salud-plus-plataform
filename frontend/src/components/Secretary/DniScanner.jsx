@@ -123,15 +123,17 @@ export default function DniScanner({ onScan, onClose }) {
   }, [onScan, stopCamera]);
 
   const scheduleNextScan = useCallback(() => {
-    scanTimerRef.current = setTimeout(async () => {
+    const scanFrame = async () => {
       if (!mountedRef.current || detectedRef.current) return;
       const rawText = await decodeVideoFrame();
       if (rawText) {
         handleDetected(rawText);
         return;
       }
-      scheduleNextScan();
-    }, SCAN_INTERVAL_MS);
+      scanTimerRef.current = setTimeout(scanFrame, SCAN_INTERVAL_MS);
+    };
+
+    scanTimerRef.current = setTimeout(scanFrame, SCAN_INTERVAL_MS);
   }, [decodeVideoFrame, handleDetected]);
 
   const startLiveScan = useCallback(() => {

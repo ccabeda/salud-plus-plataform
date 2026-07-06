@@ -1,16 +1,16 @@
-﻿using Application.DTOs;
+using Application.DTOs;
 using Application.Interfaces.IHandler;
-using Application.UseCases._Appointment.Commands;
-using Application.UseCases._Appointment.Queries;
-using Domain.Enum;
+using Application.UseCases.Appointments.Commands;
+using Application.UseCases.Appointments.Queries;
+using Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
 
-namespace MS_User.Controllers
+namespace Api.Controllers
 {
-    [Route("api/v1/clinics/1")]
+    [Route("api/v1/clinics/{clinicId:int}")]
     [ApiController]
     public class AppointmentController : ControllerBase
     {
@@ -124,7 +124,11 @@ namespace MS_User.Controllers
         [Authorize(Roles = "Secretary,Professional")]
         public async Task<IActionResult> CreateSpecialAppointment([FromBody] CreateSpecialAppointmentDto request, CancellationToken ct = default)
         {
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!TryGetCurrentUserId(out var userId))
+            {
+                return Unauthorized(new { message = "No se pudo identificar al usuario autenticado." });
+            }
+
             var command = new CreateSpecialAppointmentCommand
             {
                 ProfessionalId = request.ProfessionalId,
@@ -132,7 +136,7 @@ namespace MS_User.Controllers
                 EndAt = request.EndAt,
                 Reason = request.Reason
             };
-            var id = await _createSpecialAppointmentHandler.HandleAsync(command, int.Parse(userId), ct);
+            var id = await _createSpecialAppointmentHandler.HandleAsync(command, userId, ct);
             return Created(string.Empty, id);
         }
 
@@ -140,8 +144,12 @@ namespace MS_User.Controllers
         [Authorize(Roles = "Patient,Secretary")]
         public async Task<IActionResult> MarkTodayAppointmentsAsAssisted(CancellationToken ct = default)
         {
-            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-            var response = await _markTodayAppointmentsAsAssistedHandler.HandleAsync(int.Parse(userId), ct);
+            if (!TryGetCurrentUserId(out var userId))
+            {
+                return Unauthorized(new { message = "No se pudo identificar al usuario autenticado." });
+            }
+
+            var response = await _markTodayAppointmentsAsAssistedHandler.HandleAsync(userId, ct);
             return Ok(new { message = response });
         }
 
@@ -269,5 +277,11 @@ namespace MS_User.Controllers
         }
 
         #endregion
+
+        private bool TryGetCurrentUserId(out int userId)
+        {
+            var claimValue = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            return int.TryParse(claimValue, out userId);
+        }
     }
 }

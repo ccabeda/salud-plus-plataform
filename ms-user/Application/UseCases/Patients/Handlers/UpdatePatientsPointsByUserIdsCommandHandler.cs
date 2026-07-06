@@ -2,12 +2,8 @@ using Application.DTOs;
 using Application.Interfaces.IHandlers;
 using Application.Interfaces.IRepository.ICommand;
 using Application.Interfaces.IRepository.IQuery;
+using Application.Services;
 using Application.UseCases.Patients.Commands;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Application.UseCases.Patients.Handlers
 {
@@ -43,15 +39,11 @@ namespace Application.UseCases.Patients.Handlers
                 throw new KeyNotFoundException("No se encontraron pacientes para los ids enviados.");
             foreach (var patient in patients)
             {
-                patient.Points += command.Points;
-
-                if (patient.Points < 0)
-                    patient.Points = 0;
-
-                patient.Level = CalculatePatientLevel(patient.Points);
+                patient.Points = PatientLevelService.NormalizePoints(patient.Points + command.Points);
+                patient.Level = PatientLevelService.ResolveLevelName(patient.Points);
             }
 
-            await _repositoryPatientCommand.UpdatePatientsAsync(patients);
+            _repositoryPatientCommand.UpdatePatients(patients);
             await _repositoryPatientCommand.SavePatientAsync();
 
             return patients.Select(patient => new PatientPointsResponse
@@ -62,20 +54,6 @@ namespace Application.UseCases.Patients.Handlers
                 Level = patient.Level
             }).ToList();
 
-        }
-        
-        private static string CalculatePatientLevel(int points)
-        {
-            if (points <= 100)
-                return "Bronze";
-
-            if (points <= 300)
-                return "Silver";
-
-            if (points <= 600)
-                return "Gold";
-
-            return "Platinum";
         }
     }
 }

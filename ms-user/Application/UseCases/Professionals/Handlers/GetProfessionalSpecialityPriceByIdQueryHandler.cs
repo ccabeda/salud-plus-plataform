@@ -1,4 +1,5 @@
-﻿using Application.DTOs;
+using Application.DTOs;
+using Application.Exceptions;
 using Application.Interfaces.IHandlers;
 using Application.Interfaces.IRepository.IQuery;
 using Application.UseCases.Professionals.Queries;
@@ -10,11 +11,14 @@ public class GetProfessionalSpecialityPriceByIdQueryHandler : IGetProfessionalSp
     private readonly IRepositoryProfessionalQuery _repositoryProfessionalQuery;
     private readonly IRepositorySpecialityQuery _repositorySpecialityQuery;
 
-    public GetProfessionalSpecialityPriceByIdQueryHandler(IRepositoryProfessionalQuery repositoryProfessionalQuery, IRepositorySpecialityQuery repositorySpecialityQuery)
+    public GetProfessionalSpecialityPriceByIdQueryHandler(
+        IRepositoryProfessionalQuery repositoryProfessionalQuery,
+        IRepositorySpecialityQuery repositorySpecialityQuery)
     {
         _repositoryProfessionalQuery = repositoryProfessionalQuery;
         _repositorySpecialityQuery = repositorySpecialityQuery;
     }
+
     public async Task<ProfessionalSpecialityPriceByIdResponse> Handle(GetProfessionalSpecialityPriceByIdQuery query)
     {
         var professional = await _repositoryProfessionalQuery.GetById(query.Id);
@@ -22,15 +26,22 @@ public class GetProfessionalSpecialityPriceByIdQueryHandler : IGetProfessionalSp
         {
             throw new KeyNotFoundException("El profesional indicado no existe.");
         }
-        var speciaityId = professional.SpecialityId;
-        var speciality = await _repositorySpecialityQuery.GetById(speciaityId);
 
-        if (speciality is null)
+        if (!query.AllowCrossClinicAccess && query.RequesterClinicId.HasValue && professional.ClinicId != query.RequesterClinicId.Value)
         {
-            throw new KeyNotFoundException("El profesional indicado no existe.");
+            throw new ForbiddenAccessException("No tenes permisos para acceder a este profesional.");
         }
 
-        var price = new ProfessionalSpecialityPriceByIdResponse { ProfessionalId = professional.ProfessionalId , Price = speciality.Price};
-        return price;
+        var speciality = await _repositorySpecialityQuery.GetById(professional.SpecialityId);
+        if (speciality is null)
+        {
+            throw new KeyNotFoundException("La especialidad del profesional indicado no existe.");
+        }
+
+        return new ProfessionalSpecialityPriceByIdResponse
+        {
+            ProfessionalId = professional.ProfessionalId,
+            Price = speciality.Price
+        };
     }
 }

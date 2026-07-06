@@ -1,8 +1,9 @@
-﻿using Application.DTOs;
+using Application.DTOs;
 using Application.Interfaces.IService;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -15,15 +16,18 @@ namespace Infrastructure.Services
         private readonly HttpClient _httpClient;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IConfiguration _configuration;
+        private readonly ILogger<MicroserviceUser> _logger;
         private readonly string? _userBaseUrl;
         public MicroserviceUser(
             HttpClient httpClient,
             IHttpContextAccessor httpContextAccessor,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            ILogger<MicroserviceUser> logger)
         {
             _httpClient = httpClient;
             _httpContextAccessor = httpContextAccessor;
             _configuration = configuration;
+            _logger = logger;
             _userBaseUrl = configuration["ExternalServices:UserBaseUrl"];
         }
         public async Task<string> GetTokenAsync()
@@ -135,8 +139,10 @@ namespace Infrastructure.Services
 
             if (!httpResponse.IsSuccessStatusCode)
             {
-                Console.WriteLine("-----------salio mal ------");
-                Console.WriteLine($"-----------Token{tokenInMemory} ");
+                _logger.LogWarning(
+                    "No se pudieron obtener secretarias de MS-User para la clinica {ClinicId}. StatusCode: {StatusCode}",
+                    clinicId,
+                    httpResponse.StatusCode);
                 return secretaries;
             }
 
@@ -146,7 +152,6 @@ namespace Infrastructure.Services
 
             if (jsonArray != null)
             {
-                Console.WriteLine("-----------hay alguno ------");
                 foreach (var secretary in jsonArray)
                 {
                     if (secretary != null)
@@ -284,7 +289,7 @@ namespace Infrastructure.Services
             var patientsNames = patientsData.Select(data => new PatientData
             {
                 PatientId = data.PatientId,
-                FullName = data.FullName
+                FullName = data.FullName ?? string.Empty
             }).ToList();
             return patientsNames;
         }
@@ -384,9 +389,12 @@ namespace Infrastructure.Services
                 patientData = await this.GetPatientDataFromPatientsIdsAsync(patientDataRequest);
             }
 
-            var userId = patientData[0].UserId;
+            var patient = patientData.FirstOrDefault()
+                ?? throw new InvalidOperationException($"No se encontro informacion del paciente {patientId}.");
 
-            var baseUrl = _userBaseUrl.TrimEnd('/');
+            var userId = patient.UserId;
+
+            var baseUrl = GetUserBaseUrl();
 
             var requestUri = $"{baseUrl}/api/v1/patients/user/{userId}/points";
             using var request = new HttpRequestMessage(HttpMethod.Patch, requestUri)
@@ -471,7 +479,7 @@ namespace Infrastructure.Services
         public async Task<PatientDetailedData> GetPatientPointsByUserIdAsync(int userId)
         {
             var patientData = new PatientDetailedData();
-            var baseUrl = _userBaseUrl.TrimEnd('/');
+            var baseUrl = GetUserBaseUrl();
 
 
             var requestUri = $"{baseUrl}/api/v1/patients/user/{userId}/points/";
@@ -519,7 +527,7 @@ namespace Infrastructure.Services
 
                 patientData = new PatientDetailedData
                 {
-                    PatientId = pId == 0 ? pId : pId,
+                    PatientId = pId,
                     UserId = sId == 0 ? userId : sId,
                     Level = level.Trim(),
                     Points = points,

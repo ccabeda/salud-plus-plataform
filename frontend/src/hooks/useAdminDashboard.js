@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import * as XLSX from 'xlsx';
 import { apiConfig, getAppointmentUrl, getHistoryUrl } from '../config/apiConfig';
 import { fetchClinicApi, normalizeClinic, normalizeMedicine } from '../services/clinicService';
 import { decodeToken, getAuthToken } from '../utils/auth';
 import { clearAuthSession, getAuthHeaders, getStoredAuthUser } from '../services/authStorageService';
 import { deleteCurrentUserAccount } from '../services/accountService';
+import { readApiError } from '../services/apiErrorService';
 
 export const adminMenuItems = [
   { id: 'dashboard', icon: 'bi-grid-fill', label: 'Panel Principal' },
@@ -54,18 +54,6 @@ const getCurrentMonthParams = () => {
     year: today.getFullYear(),
     month: today.getMonth() + 1,
   };
-};
-
-const readApiError = async (response, fallbackMessage) => {
-  const contentType = response.headers.get('content-type');
-
-  if (contentType?.includes('application/json')) {
-    const data = await response.json().catch(() => null);
-    return data?.message ?? data?.Message ?? data?.title ?? data?.Title ?? fallbackMessage;
-  }
-
-  const text = await response.text().catch(() => '');
-  return text || fallbackMessage;
 };
 
 const formatReportDate = (date = new Date()) => new Intl.DateTimeFormat('es-AR', {
@@ -228,7 +216,7 @@ export default function useAdminDashboard() {
           appointmentsResult,
           incomeResult,
         ] = await Promise.allSettled([
-          fetch(`${apiConfig.userApiUrl}/users/admins/${adminId}/GetPatients`, { headers }),
+          fetch(`${apiConfig.userApiUrl}/users/me/patients`, { headers }),
           fetch(getHistoryUrl(`/audit-logs/affiliations?year=${year}&month=${month}`), { headers }),
           fetch(getHistoryUrl(`/medical-histories/abandonment-count?year=${year}&month=${month}`), { headers }),
           fetch(getAppointmentUrl(`/appointments/monthly-count?year=${year}&month=${month}`), { headers }),
@@ -437,7 +425,7 @@ export default function useAdminDashboard() {
         method: 'POST',
         body: JSON.stringify({
           ...clinicForm,
-          adminId: getAdminId(),
+          adminIds: [getAdminId()],
         }),
       });
       const createdId = createdClinic?.id ?? createdClinic?.Id;
@@ -589,9 +577,8 @@ export default function useAdminDashboard() {
       showStatus('', '');
 
       const headers = getAuthHeaders();
-      const adminId = getAdminId();
       const { year, month } = getCurrentMonthParams();
-      const response = await fetch(`${apiConfig.userApiUrl}/users/admins/${adminId}/GetPatients?pageSize=1000`, { headers });
+      const response = await fetch(`${apiConfig.userApiUrl}/users/me/patients?pageSize=1000`, { headers });
 
       if (!response.ok) {
         throw new Error(await readApiError(response, 'No se pudieron cargar los pacientes activos para exportar.'));
@@ -600,6 +587,7 @@ export default function useAdminDashboard() {
       const patientsData = await response.json();
       const patients = patientsData?.data ?? patientsData?.Data ?? patientsData?.items ?? patientsData?.Items ?? [];
       const generatedAt = formatReportDate();
+      const XLSX = await import('xlsx');
       const summaryRows = [
         { Indicador: 'Pacientes activos', Valor: adminKpis.activePatients ?? patients.length },
         { Indicador: 'Afiliaciones del mes', Valor: adminKpis.monthlyAffiliations ?? 0 },

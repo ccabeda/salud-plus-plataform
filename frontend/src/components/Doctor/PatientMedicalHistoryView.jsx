@@ -147,7 +147,7 @@ export default function PatientMedicalHistoryView({
   const patientId = Number(patient?.id);
   const resolvedProfessionalId = Number(professionalId);
 
-  const loadMedicalHistories = useCallback(async (page = medicalHistoryPage) => {
+  const loadMedicalHistories = useCallback(async (page) => {
     if (!Number.isFinite(patientId) || patientId <= 0) {
       setMedicalHistoryError('No se pudo identificar el paciente.');
       setMedicalHistories([]);
@@ -176,11 +176,11 @@ export default function PatientMedicalHistoryView({
     } finally {
       setLoadingMedicalHistories(false);
     }
-  }, [medicalHistoryPage, patientId]);
+  }, [patientId]);
 
   useEffect(() => {
     loadMedicalHistories(medicalHistoryPage);
-  }, [loadMedicalHistories]);
+  }, [loadMedicalHistories, medicalHistoryPage]);
 
   const completedExercises = useMemo(() => {
     const expectedCategory = getExpectedExerciseCategory(discipline);

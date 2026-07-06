@@ -1,7 +1,7 @@
-﻿using Domain.Enum;
+using Domain.Enums;
 using System.ComponentModel.DataAnnotations;
 
-namespace MS_User.WebRequestDto
+namespace Api.WebRequestDto
 {
     public class CreateOccupationalSessionWebRequest
     {

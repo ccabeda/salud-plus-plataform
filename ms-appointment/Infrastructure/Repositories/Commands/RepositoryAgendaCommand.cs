@@ -1,5 +1,5 @@
-﻿using Application.Interfaces.IRepository.ICommand;
-using Application.UseCases._Agenda.Commands;
+using Application.Interfaces.IRepository.ICommand;
+using Application.UseCases.Agendas.Commands;
 using Domain.Entities;
 using Infrastructure.Persistence;
 using System;

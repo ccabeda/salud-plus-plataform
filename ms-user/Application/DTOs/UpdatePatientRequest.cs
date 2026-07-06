@@ -1,13 +1,11 @@
-﻿
-using Application.UseCases.Patients.Commands;
+using Domain.Enums;
 
-namespace Application.DTOs
+namespace Application.DTOs;
+
+public class UpdatePatientRequest
 {
-    public class UpdatePatientRequest
-    {
-        public DateTime BirthDate { get; set; } = DateTime.MinValue;
-        public string HealthInsurance { get; set; } = string.Empty;
-        public int Points { get; set; } 
-        public UpdatePatientCommand.Level PatientLevel { get; set; }
-    }
+    public DateTime BirthDate { get; set; } = DateTime.MinValue;
+    public string HealthInsurance { get; set; } = string.Empty;
+    public int Points { get; set; }
+    public PatientLevel PatientLevel { get; set; }
 }

@@ -21,6 +21,7 @@ public class SpecialityConfiguration : IEntityTypeConfiguration<Speciality>
             .HasMaxLength(300);
 
         entity.Property(p => p.Price)
+            .HasPrecision(18, 2)
             .HasDefaultValue(30000.00m);
 
         entity.HasOne(speciality => speciality.Discipline)

@@ -16,6 +16,11 @@ namespace Infrastructure.Repositories
 
         public async Task BeginTransactionAsync(CancellationToken ct = default)
         {
+            if (_transaction is not null)
+            {
+                throw new InvalidOperationException("Ya existe una transacción activa para este contexto.");
+            }
+
             _transaction = await _context.Database.BeginTransactionAsync(ct);
         }
 
@@ -26,9 +31,15 @@ namespace Infrastructure.Repositories
                 return;
             }
 
-            await _transaction.CommitAsync(ct);
-            await _transaction.DisposeAsync();
-            _transaction = null;
+            try
+            {
+                await _transaction.CommitAsync(ct);
+            }
+            finally
+            {
+                await _transaction.DisposeAsync();
+                _transaction = null;
+            }
         }
 
         public async Task RollbackTransactionAsync(CancellationToken ct = default)
@@ -38,9 +49,15 @@ namespace Infrastructure.Repositories
                 return;
             }
 
-            await _transaction.RollbackAsync(ct);
-            await _transaction.DisposeAsync();
-            _transaction = null;
+            try
+            {
+                await _transaction.RollbackAsync(ct);
+            }
+            finally
+            {
+                await _transaction.DisposeAsync();
+                _transaction = null;
+            }
         }
     }
 }

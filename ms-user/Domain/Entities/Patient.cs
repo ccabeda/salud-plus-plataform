@@ -8,6 +8,5 @@ public class Patient
     public string HealthInsurance { get; set; } = string.Empty;
     public int Points { get; set; }
     public string Level { get; set; } = string.Empty;
-
     public User User { get; set; } = null!;
 }

@@ -13,6 +13,7 @@ using Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using MS_User.Extensions;
 using System.Security.Claims;
 
 namespace MS_User.Controllers;
@@ -26,13 +27,11 @@ public class UsersController : ControllerBase
     private readonly ICreateSecretaryCommandHandler _createSecretaryCommandHandler;
     private readonly ICreatePatientCommandHandler _createPatientCommandHandler;
     private readonly IDeleteUserCommandHandler _deleteUserCommandHandler;
-    private readonly IDeletePatientCommandHandler _deletePatientCommandHandler;
     private readonly IGetUsersQueryHandler _getUsersQueryHandler;
     private readonly IUpdateUserByAdminHandler _updateUserByAdminHandler;
     private readonly IUpdateCurrentUserHandler _updateCurrentUserHandler;
-    private readonly IUpdatePatientHandler _updatePatientHandler;
     private readonly IGetUserByIdQueryHandler _getUserByIdQueryHandler;
-    private readonly IUpdatePasswordCommandHandler _updatePasswordCommandHandler;
+    private readonly IGetPatientByIdQueryHandler _getPatientByIdQueryHandler;
     private readonly IGetPatientsByIdQueryHandler _getPatientsByIdQueryHandler;
     private readonly IGetSecretariesQueryHandler _getSecretariesQueryHandler;
 
@@ -41,13 +40,11 @@ public class UsersController : ControllerBase
         ICreateSecretaryCommandHandler createSecretaryCommandHandler,
         ICreatePatientCommandHandler createPatientCommandHandler,
         IDeleteUserCommandHandler deleteUserCommandHandler,
-        IDeletePatientCommandHandler deletePatientCommandHandler,
         IGetUsersQueryHandler getUsersQueryHandler,
         IUpdateUserByAdminHandler updateUserByAdminHandler,
         IUpdateCurrentUserHandler updateCurrentUserHandler,
-        IUpdatePatientHandler updatePatientHandler,
         IGetUserByIdQueryHandler getUserByIdQueryHandler,
-        IUpdatePasswordCommandHandler updatePasswordCommandHandler,
+        IGetPatientByIdQueryHandler getPatientByIdQueryHandler,
         IGetPatientsByIdQueryHandler getPatientsByIdQueryHandler,
         IGetSecretariesQueryHandler getSecretariesQueryHandler)
     {
@@ -55,13 +52,11 @@ public class UsersController : ControllerBase
         _createSecretaryCommandHandler = createSecretaryCommandHandler;
         _createPatientCommandHandler = createPatientCommandHandler;
         _deleteUserCommandHandler = deleteUserCommandHandler;
-        _deletePatientCommandHandler = deletePatientCommandHandler;
         _getUsersQueryHandler = getUsersQueryHandler;
         _updateUserByAdminHandler = updateUserByAdminHandler;
         _updateCurrentUserHandler = updateCurrentUserHandler;
-        _updatePatientHandler = updatePatientHandler;
         _getUserByIdQueryHandler = getUserByIdQueryHandler;
-        _updatePasswordCommandHandler = updatePasswordCommandHandler;
+        _getPatientByIdQueryHandler = getPatientByIdQueryHandler;
         _getPatientsByIdQueryHandler = getPatientsByIdQueryHandler;
         _getSecretariesQueryHandler = getSecretariesQueryHandler;
     }
@@ -114,10 +109,16 @@ public class UsersController : ControllerBase
     [Authorize(Roles = $"{UserRoles.Admin},{UserRoles.Secretary},{UserRoles.ClinicService},{UserRoles.ClinicWorker}")]
     public async Task<IActionResult> GetSecretaries([FromQuery] int clinicId)
     {
+        var role = User.FindFirstValue(ClaimTypes.Role);
         var jwtClinicId = GetClinicId();
         if (jwtClinicId == -1)
         {
             return Unauthorized(new { message = "No se pudo identificar la clinica del usuario autenticado." });
+        }
+
+        if (role != UserRoles.ClinicService && clinicId != jwtClinicId)
+        {
+            return Forbid();
         }
 
         var result = await _getSecretariesQueryHandler.HandleAsync(clinicId);
@@ -178,11 +179,6 @@ public class UsersController : ControllerBase
         if (!TryGetCurrentUserId(out var userId))
         {
             return Unauthorized(new { message = "No estas autenticado." });
-        }
-
-        if (string.IsNullOrWhiteSpace(request.Name) || string.IsNullOrWhiteSpace(request.Surname))
-        {
-            return BadRequest(new { message = "Nombre y apellido son obligatorios." });
         }
 
         var result = await _updateCurrentUserHandler.Handle(new UpdateCurrentUserCommand
@@ -289,7 +285,7 @@ public class UsersController : ControllerBase
         return CreatedAtAction(nameof(GetUserById), new { id = result.Id }, result);
     }
 
-    [HttpDelete("{id}/DeleteUser")]
+    [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(void), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(void), StatusCodes.Status403Forbidden)]
@@ -305,45 +301,6 @@ public class UsersController : ControllerBase
         return NoContent();
     }
 
-
-    [HttpDelete("patients/{id}/DeletePatient")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(typeof(void), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(void), StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(void), StatusCodes.Status404NotFound)]
-    [ProducesResponseType(typeof(void), StatusCodes.Status409Conflict)]
-    [Authorize(Roles = UserRoles.Admin)]
-    public async Task<IActionResult> DeletePatient([FromRoute] int id)
-    {
-        await _deletePatientCommandHandler.Handle(new DeletePatientCommand { Id = id });
-        return NoContent();
-    }
-
-
-    [HttpPut("patients/UpdatePatient{id}")]
-    [ProducesResponseType(typeof(PatientUpdatedResponse), 200)]
-    [ProducesResponseType(typeof(void), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(404)]
-    [ProducesResponseType(409)]
-    [ProducesResponseType(typeof(void), StatusCodes.Status500InternalServerError)]
-    [Authorize(Roles = UserRoles.Admin + "," + UserRoles.Secretary)]
-    public async Task<IActionResult> UpdatePatient([FromRoute] int id, [FromBody] UpdatePatientRequest request)
-    {
-        var result = await _updatePatientHandler.Handle(new UpdatePatientCommand
-        {
-            Id = id,
-            DateOfBirth = request.BirthDate,
-            HealthInsurance = request.HealthInsurance,
-            Points = request.Points,
-            PatientLevel = request.PatientLevel
-
-        });
-
-        return Ok(result);
-    }
-
-
-    [HttpPut("admins/UpdateUser{id}")]
     [HttpPut("{id}")]
     [ProducesResponseType(typeof(UserUpdatedByAdminResponse), 200)]
     [ProducesResponseType(404)]
@@ -371,31 +328,26 @@ public class UsersController : ControllerBase
         return Ok(result);
     }
 
-    [HttpPut("admins/UpdateUserPassword")]
-    [ProducesResponseType(typeof(UserUpdatedByAdminResponse), 200)]
-    [ProducesResponseType(404)]
-    [ProducesResponseType(409)]
-    [ProducesResponseType(typeof(void), StatusCodes.Status500InternalServerError)]
-    [Authorize(Roles = UserRoles.Admin + "," + UserRoles.Secretary)]
-    public async Task<IActionResult> UpdateUserPassword([FromBody] UpdatePasswordRequest request)
-    {
-        var result = await _updatePasswordCommandHandler.Handle(new UpdatePasswordCommand
-        { Mail = request.Mail, CurrentPassword = request.CurrentPassword, NewPassword = request.NewPassword });
-
-        return NoContent();
-    }
-
-
-    [HttpGet("admins/{id}/GetPatients")]
+    [HttpGet("me/patients")]
     [ProducesResponseType(typeof(List<PatientDetailResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(void), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(void), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(void), StatusCodes.Status409Conflict)]
     [Authorize(Roles = $"{UserRoles.Admin}")]
-    public async Task<IActionResult> GetPatients([FromRoute] int id)
+    public async Task<IActionResult> GetPatients()
     {
+        if (!TryGetCurrentUserId(out _))
+        {
+            return Unauthorized(new { message = "No estas autenticado." });
+        }
 
-        var result   = await _getPatientsByIdQueryHandler.Handle(new GetPatientsByIdQuery { ClinicId = id });
+        var clinicId = GetClinicId();
+        if (clinicId == -1)
+        {
+            return Unauthorized(new { message = "No se pudo identificar la clínica del usuario autenticado." });
+        }
+
+        var result = await _getPatientsByIdQueryHandler.Handle(new GetPatientsByIdQuery { ClinicId = clinicId });
         if (result == null || !result.Any())
         {
             return NotFound();
@@ -414,8 +366,7 @@ public class UsersController : ControllerBase
 
     private int GetClinicId()
     {
-        var clinicIdClaim = User.FindFirstValue("clinicId");
-        return int.TryParse(clinicIdClaim, out var clinicId) ? clinicId : -1;
+        return User.GetClinicIdOrDefault();
     }
 
 

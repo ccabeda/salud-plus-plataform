@@ -1,6 +1,6 @@
-﻿using Application.DTOs;
-using Application.UseCases._Appointment.Queries;
-using Domain.Enum;
+using Application.DTOs;
+using Application.UseCases.Appointments.Queries;
+using Domain.Enums;
 
 namespace Application.Interfaces.IHandler
 {

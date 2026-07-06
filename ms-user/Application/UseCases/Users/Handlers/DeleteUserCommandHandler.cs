@@ -80,8 +80,7 @@ public class DeleteUserCommandHandler : IDeleteUserCommandHandler
             EntityId = user.Id.ToString(),
             Details = $"{{\"clinicId\":{user.ClinicId},\"concurrencyStamp\":\"{user.ConcurrencyStamp}\"}}"
         };
-        var Alog = await _auditlogService.createAuditLog(audit);
-        Console.WriteLine("called createAuditLog");
+        await _auditlogService.CreateAuditLog(audit);
 
         var deleteResult = await _userManager.DeleteAsync(user);
         if (!deleteResult.Succeeded)

@@ -26,7 +26,7 @@ namespace Application.UseCases.Payments.Handlers
 
 
 
-        public async Task CreatePaymentAsync(CreatePaymentCommand command, CancellationToken ct)
+        public async Task HandleAsync(CreatePaymentCommand command, CancellationToken ct)
         {
             // 1. Validación básica
             if (command.AppointmentAmount <= 0)

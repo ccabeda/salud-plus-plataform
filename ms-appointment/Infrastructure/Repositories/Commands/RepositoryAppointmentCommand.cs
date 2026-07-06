@@ -1,18 +1,20 @@
-﻿using Application.Interfaces.IRepository.ICommand;
+using Application.Interfaces.IRepository.ICommand;
+using Application.Interfaces.IService;
 using Domain.Entities;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using Org.BouncyCastle.Asn1.Crmf;
 
 namespace Infrastructure.Repositories.Commands
 {
     public class RepositoryAppointmentCommand : IRepositoryAppointmentCommand
     {
         private readonly AppDbContext _context;
+        private readonly IDateTimeProvider _dateTimeProvider;
 
-        public RepositoryAppointmentCommand(AppDbContext context)
+        public RepositoryAppointmentCommand(AppDbContext context, IDateTimeProvider dateTimeProvider)
         {
             _context = context;
+            _dateTimeProvider = dateTimeProvider;
         }
 
         public async Task<Guid> Add(Appointment appointment, CancellationToken cancellationToken = default)
@@ -39,8 +41,8 @@ namespace Infrastructure.Repositories.Commands
 
         public async Task<(int appointmentsBefore, int appointmentsAfter)> MarkTodayAppointmentsAsAssistedByPatientId(int patientId, CancellationToken ct)
         {
-            var today = DateTime.Today;
-            var now = DateTime.Now; 
+            var today = _dateTimeProvider.LocalNow.Date;
+            var now = _dateTimeProvider.LocalNow;
 
             var affectedAppointments = await _context.Appointments
                 .Where(a => a.PatientId == patientId)

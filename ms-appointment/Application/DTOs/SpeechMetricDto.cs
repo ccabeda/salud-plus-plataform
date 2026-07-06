@@ -1,4 +1,4 @@
-﻿using Domain.Enum;
+using Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +13,7 @@ namespace Application.DTOs
         public SpeechTherapyMetricEnums.Fluency Fluency { get; set; }
         public SpeechTherapyMetricEnums.VocalPitch VocalPitch { get; set; }
         public SpeechTherapyMetricEnums.SpeechRate SpeechRate { get; set; }
-        public SpeechTherapyMetricEnums.AuditoryComprehencion AuditoryComprehencion { get; set; }
+        public SpeechTherapyMetricEnums.AuditoryComprehension AuditoryComprehension { get; set; }
 
     }
 }

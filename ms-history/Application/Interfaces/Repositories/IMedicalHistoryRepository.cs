@@ -13,6 +13,8 @@ namespace Application.Interfaces.Repositories
         Task<MedicalHistory?> GetByIdAsync(int id);
         Task<IEnumerable<MedicalHistory>> GetByPatientIdAsync(int patientId);
         Task<(IEnumerable<MedicalHistory> Items, int TotalCount)> GetPagedByPatientIdAsync(int patientId, int pageNumber, int pageSize);
+        Task<MedicalHistory?> GetPendingExerciseByPatientIdAsync(int patientId);
+        Task<MedicalHistory?> GetPendingExerciseByPatientAndProfessionalAsync(int patientId, int professionalId);
         Task<IEnumerable<MedicalHistory>> GetAllAsync();
         Task<(IEnumerable<MedicalHistory> Items, int TotalCount)> GetPagedAsync(int pageNumber, int pageSize);
 

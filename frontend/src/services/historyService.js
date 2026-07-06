@@ -1,22 +1,11 @@
 import { getHistoryUrl } from '../config/apiConfig';
+import { readApiError } from './apiErrorService';
 
 function getHistoryAuthHeaders(token) {
   return {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
-}
-
-async function getHistoryErrorMessage(response, fallback) {
-  const contentType = response.headers.get('content-type') ?? '';
-
-  if (contentType.includes('application/json')) {
-    const data = await response.json().catch(() => null);
-    return data?.message ?? data?.Message ?? data?.title ?? data?.Title ?? fallback;
-  }
-
-  const text = await response.text().catch(() => '');
-  return text || fallback;
 }
 
 export async function fetchMedicalHistoriesByPatient(patientId, token, { pageNumber = 1, pageSize = 10 } = {}) {
@@ -29,7 +18,7 @@ export async function fetchMedicalHistoriesByPatient(patientId, token, { pageNum
   });
 
   if (!response.ok) {
-    throw new Error(await getHistoryErrorMessage(response, 'No se pudo conectar con el servicio de historias clínicas'));
+    throw new Error(await readApiError(response, 'No se pudo conectar con el servicio de historias clínicas'));
   }
 
   const data = await response.json().catch(() => []);
@@ -61,7 +50,7 @@ export async function createMedicalHistory(payload, token) {
   });
 
   if (!response.ok) {
-    throw new Error(await getHistoryErrorMessage(response, 'No se pudo conectar con el servicio de historias clínicas'));
+    throw new Error(await readApiError(response, 'No se pudo conectar con el servicio de historias clínicas'));
   }
 
   const contentType = response.headers.get('content-type') ?? '';

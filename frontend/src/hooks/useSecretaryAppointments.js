@@ -29,7 +29,7 @@ export default function useSecretaryAppointments(specialtiesList, triggerAlert) 
   });
   const [filterNotice, setFilterNotice] = useState(null);
 
-  const buildTimeRangeFilter = (filters) => {
+  const buildTimeRangeFilter = useCallback((filters) => {
     if (filters.day === '' || filters.hour === '' || filters.minute === '') {
       return null;
     }
@@ -59,9 +59,9 @@ export default function useSecretaryAppointments(specialtiesList, triggerAlert) 
       startAt: startDate.toISOString(),
       endAt: endDate.toISOString(),
     };
-  };
+  }, [selectedMonthIndex, selectedYear]);
 
-  const buildAppointmentQueryFilters = (filters = appliedAppointmentFilters) => {
+  const buildAppointmentQueryFilters = useCallback((filters = appliedAppointmentFilters) => {
     switch (filters.mode) {
       case 'professional':
         return filters.professionalId
@@ -77,7 +77,7 @@ export default function useSecretaryAppointments(specialtiesList, triggerAlert) 
       default:
         return {};
     }
-  };
+  }, [appliedAppointmentFilters, buildTimeRangeFilter]);
 
   const handleMonthPrev = () => {
     if (selectedMonthIndex === 0) {
@@ -251,7 +251,7 @@ export default function useSecretaryAppointments(specialtiesList, triggerAlert) 
     }, 0);
 
     return () => clearTimeout(timerId);
-  }, [specialtiesList, selectedMonthIndex, selectedYear, appliedAppointmentFilters, triggerAlert]);
+  }, [specialtiesList, selectedMonthIndex, selectedYear, appliedAppointmentFilters, buildAppointmentQueryFilters, triggerAlert]);
 
   return {
     appointments,

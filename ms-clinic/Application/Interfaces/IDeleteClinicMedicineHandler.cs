@@ -1,17 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+namespace Application.Interfaces;
 
-namespace Application.Interfaces
+public interface IDeleteClinicMedicineHandler
 {
-    public interface IDeleteClinicMedicineHandler
-    {
-
-
-        Task DeleteClinicMedicineHandleAsync(int id, CancellationToken ct);
-
-
-    }
+    Task HandleAsync(int id, CancellationToken ct);
 }

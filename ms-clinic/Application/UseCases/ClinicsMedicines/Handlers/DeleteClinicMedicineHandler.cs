@@ -1,31 +1,23 @@
-﻿using Application.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Application.Interfaces;
 
-namespace Application.UseCases.ClinicsMedicines.Handlers
+namespace Application.UseCases.ClinicsMedicines.Handlers;
+
+public class DeleteClinicMedicineHandler : IDeleteClinicMedicineHandler
 {
-    public class DeleteClinicMedicineHandler :IDeleteClinicMedicineHandler
+    private readonly IClinicMedicineRepository _repository;
+
+    public DeleteClinicMedicineHandler(IClinicMedicineRepository repository)
     {
+        _repository = repository;
+    }
 
-        private readonly IClinicMedicineRepository _repository;
+    public async Task HandleAsync(int id, CancellationToken ct)
+    {
+        var deleted = await _repository.DeleteClinicMedicineAsync(id, ct);
 
-        public DeleteClinicMedicineHandler(IClinicMedicineRepository repository)
+        if (!deleted)
         {
-            _repository = repository;
+            throw new KeyNotFoundException($"El registro de inventario con ID {id} no existe.");
         }
-
-
-
-        public async Task DeleteClinicMedicineHandleAsync(int id, CancellationToken ct)
-        {
-            var deleted = await _repository.DeleteClinicMedicineAsync(id, ct);
-            if (!deleted)
-                throw new KeyNotFoundException($"El registro de inventario con ID {id} no existe.");
-        }
-
-
     }
 }

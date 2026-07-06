@@ -99,15 +99,17 @@ export default function QrScanner({ onClose }) {
   }, [stopCamera]);
 
   const scheduleNextScan = useCallback(() => {
-    scanTimerRef.current = setTimeout(async () => {
+    const scanFrame = async () => {
       if (!mountedRef.current || detectedRef.current) return;
       const text = await decodeVideoFrame();
       if (text) {
         handleDetected(text);
         return;
       }
-      scheduleNextScan();
-    }, SCAN_INTERVAL_MS);
+      scanTimerRef.current = setTimeout(scanFrame, SCAN_INTERVAL_MS);
+    };
+
+    scanTimerRef.current = setTimeout(scanFrame, SCAN_INTERVAL_MS);
   }, [decodeVideoFrame, handleDetected]);
 
   const startLiveScan = useCallback(() => {

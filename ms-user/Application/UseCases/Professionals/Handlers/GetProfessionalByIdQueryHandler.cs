@@ -1,4 +1,5 @@
 using Application.DTOs;
+using Application.Exceptions;
 using Application.Interfaces.IHandlers;
 using Application.Interfaces.IRepository.IQuery;
 using Application.UseCases.Professionals.Queries;
@@ -20,6 +21,11 @@ public class GetProfessionalByIdQueryHandler : IGetProfessionalByIdQueryHandler
         if (professional is null)
         {
             throw new KeyNotFoundException("El profesional indicado no existe.");
+        }
+
+        if (!query.AllowCrossClinicAccess && query.RequesterClinicId.HasValue && professional.ClinicId != query.RequesterClinicId.Value)
+        {
+            throw new ForbiddenAccessException("No tenes permisos para acceder a este profesional.");
         }
 
         return professional;

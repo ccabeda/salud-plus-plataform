@@ -1,19 +1,11 @@
-﻿using Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Domain.Entities;
 
-namespace Application.Interfaces
+namespace Application.Interfaces;
+
+public interface IExcelReportService
 {
-    public interface IExcelReportService
-    {
-        byte[] GenerateMedicineReport(
-            IEnumerable<ClinicMedicine> expiredMedicines,
-            IEnumerable<ClinicMedicine> nearExpirationMedicines, IEnumerable<ClinicMedicine> lowStockMedicines);
-
-
-
-    }
+    byte[] GenerateMedicineReport(
+        IEnumerable<ClinicMedicine> expiredMedicines,
+        IEnumerable<ClinicMedicine> nearExpirationMedicines,
+        IEnumerable<ClinicMedicine> lowStockMedicines);
 }

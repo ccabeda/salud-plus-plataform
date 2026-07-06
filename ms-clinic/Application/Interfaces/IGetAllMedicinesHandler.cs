@@ -1,9 +1,8 @@
 using Application.DTOs;
 
-namespace Application.Interfaces
+namespace Application.Interfaces;
+
+public interface IGetAllMedicinesHandler
 {
-    public interface IGetAllMedicinesHandler
-    {
-        Task<IEnumerable<MedicineResponseDto>> HandleAsync(CancellationToken ct = default);
-    }
+    Task<IEnumerable<MedicineResponseDto>> HandleAsync(CancellationToken ct = default);
 }

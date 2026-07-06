@@ -3,6 +3,7 @@ using Application.UseCases.Users.Commands;
 using Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MS_User.Extensions;
 
 namespace MS_User.Controllers;
 
@@ -24,12 +25,21 @@ public class ServiceAccountsController : ControllerBase
     [ProducesResponseType(typeof(void), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(void), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(void), StatusCodes.Status409Conflict)]
-    [Authorize(Roles = UserRoles.Admin)]
+    [Authorize(Roles = $"{UserRoles.Admin},{UserRoles.ClinicService}")]
     public async Task<IActionResult> CreateServiceAccount([FromBody] CreateServiceAccountRequest request)
     {
         if (request.Role != UserRoles.ClinicService && request.Role != UserRoles.ClinicWorker)
         {
             return BadRequest(new { message = "El rol debe ser 'ClinicService' o 'ClinicWorker'." });
+        }
+
+        var clinicId = User.IsClinicService()
+            ? request.ClinicId
+            : User.GetClinicIdOrDefault();
+
+        if (clinicId == -1)
+        {
+            return Unauthorized(new { message = "No se pudo identificar la clínica del usuario autenticado." });
         }
 
         var result = await _userCreationService.CreateUser(new CreateServiceAccountCommand
@@ -39,7 +49,7 @@ public class ServiceAccountsController : ControllerBase
             Name = "Service Account",
             Surname = request.Role,
             PhoneNumber = null,
-            ClinicId = request.ClinicId
+            ClinicId = clinicId
         }, request.Role);
 
         return Created(string.Empty, new

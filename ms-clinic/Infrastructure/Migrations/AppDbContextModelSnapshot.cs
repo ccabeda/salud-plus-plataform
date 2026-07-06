@@ -30,9 +30,6 @@ namespace Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("AdminId")
-                        .HasColumnType("int");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -51,6 +48,28 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Clinics", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.ClinicAdmin", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AdminId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ClinicId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClinicId", "AdminId")
+                        .IsUnique();
+
+                    b.ToTable("ClinicAdmins", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.ClinicMedicine", b =>
@@ -162,6 +181,17 @@ namespace Infrastructure.Migrations
                     b.ToTable("Payments");
                 });
 
+            modelBuilder.Entity("Domain.Entities.ClinicAdmin", b =>
+                {
+                    b.HasOne("Domain.Entities.Clinic", "Clinic")
+                        .WithMany("ClinicAdmins")
+                        .HasForeignKey("ClinicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Clinic");
+                });
+
             modelBuilder.Entity("Domain.Entities.ClinicMedicine", b =>
                 {
                     b.HasOne("Domain.Entities.Clinic", "Clinic")
@@ -194,6 +224,8 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.Clinic", b =>
                 {
+                    b.Navigation("ClinicAdmins");
+
                     b.Navigation("ClinicMedicines");
 
                     b.Navigation("Payments");

@@ -1,7 +1,5 @@
 using Application.DTOs;
 using Application.Interfaces.IHandlers;
-using Application.UseCases.Patients.Commands;
-using Application.UseCases.Patients.Handlers;
 using Application.UseCases.Specialities.Commands;
 using Application.UseCases.Specialities.Queries;
 using Domain.Constants;

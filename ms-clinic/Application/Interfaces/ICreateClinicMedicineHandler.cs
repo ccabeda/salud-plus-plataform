@@ -1,14 +1,8 @@
-﻿using Application.UseCases.ClinicsMedicines.Commands;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Application.UseCases.ClinicsMedicines.Commands;
 
-namespace Application.Interfaces
+namespace Application.Interfaces;
+
+public interface ICreateClinicMedicineHandler
 {
-    public interface ICreateClinicMedicineHandler
-    {
-        Task CreateClinicMedicineAsync(CreateClinicMedicineCommand command, CancellationToken ct);
-    }
+    Task HandleAsync(CreateClinicMedicineCommand command, CancellationToken ct);
 }

@@ -1,6 +1,5 @@
 ﻿using Application.DTOs;
 using Application.Interfaces.IServices;
-using Domain.Entities;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using System.Net.Http.Json;
@@ -23,10 +22,10 @@ public class AuditLogService : IAuditLogService
         _httpContextAccessor = httpContextAccessor;
         _auditLogBaseUrl = configuration["ExternalServices:AuditLogBaseUrl"];
         _createAuditLogPath = configuration["ExternalServices:CreateAuditLogBasePath"]
-            ?? "/api/v1/clinics/1/audit-logs";
+            ?? "/api/v1/clinics/{clinicId}/audit-logs";
     }
 
-    public async Task<HttpResponseMessage> createAuditLog(CreateAuditLogRequest LogRequest)
+    public async Task CreateAuditLog(CreateAuditLogRequest logRequest)
     {
         if (string.IsNullOrWhiteSpace(_auditLogBaseUrl))
         {
@@ -35,11 +34,11 @@ public class AuditLogService : IAuditLogService
 
         var newLog = new
         {
-            UserId = LogRequest.UserId,
-            Action = LogRequest.Action,
-            EntityType = LogRequest.EntityType,
-            EntityId = LogRequest.EntityId,
-            Details = LogRequest.Details
+            UserId = logRequest.UserId,
+            Action = logRequest.Action,
+            EntityType = logRequest.EntityType,
+            EntityId = logRequest.EntityId,
+            Details = logRequest.Details
         };
 
         using var request = new HttpRequestMessage(HttpMethod.Post, BuildRequestUri())
@@ -47,37 +46,39 @@ public class AuditLogService : IAuditLogService
             Content = JsonContent.Create(newLog)
         };
 
-        var authorization = _httpContextAccessor.HttpContext?
-            .Request
-            .Headers
-            .Authorization
-            .ToString();
-
-        if (!string.IsNullOrWhiteSpace(authorization))
-        {
-            request.Headers.TryAddWithoutValidation("Authorization", authorization);
-        }
+        request.ForwardAuthorizationHeader(_httpContextAccessor);
 
         var response = await _httpClient.SendAsync(request);
 
         if (!response.IsSuccessStatusCode)
         {
-            Console.WriteLine($"Error al crear el log. StatusCode: {response.StatusCode}");
             var message = await response.Content.ReadAsStringAsync();
             throw new InvalidOperationException($"No se pudo crear el log. {message}");
         }
-
-        var responseContent = await response.Content.ReadAsStringAsync();
-        Console.WriteLine($"Log creado exitosamente. Response: {responseContent}");
-
-        return response;
     }
 
     private string BuildRequestUri()
     {
+        var clinicId = GetClinicIdFromToken();
         var baseUrl = _auditLogBaseUrl!.TrimEnd('/');
-        var path = _createAuditLogPath.TrimStart('/');
+        var path = _createAuditLogPath
+            .Replace("{clinicId}", clinicId.ToString())
+            .TrimStart('/');
 
         return $"{baseUrl}/{path}";
+    }
+
+    private int GetClinicIdFromToken()
+    {
+        var clinicIdClaim = _httpContextAccessor.HttpContext?
+            .User?
+            .FindFirst("clinicId")?.Value;
+
+        if (int.TryParse(clinicIdClaim, out var clinicId))
+        {
+            return clinicId;
+        }
+
+        throw new InvalidOperationException("No se pudo identificar la clínica del usuario autenticado.");
     }
 }

@@ -1,49 +1,35 @@
-﻿using Application.Interfaces;
-using Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Application.Interfaces;
 using Application.UseCases.ClinicsMedicines.Commands;
+using Domain.Entities;
 
-namespace Application.UseCases.ClinicsMedicines
+namespace Application.UseCases.ClinicsMedicines;
+
+public class CreateClinicMedicineHandler : ICreateClinicMedicineHandler
 {
-    public class CreateClinicMedicineHandler : ICreateClinicMedicineHandler
+    private readonly IClinicMedicineRepository _repository;
+
+    public CreateClinicMedicineHandler(IClinicMedicineRepository repository)
     {
+        _repository = repository;
+    }
 
-        private readonly IClinicMedicineRepository _repository;
-
-        public CreateClinicMedicineHandler(IClinicMedicineRepository repository)
+    public async Task HandleAsync(CreateClinicMedicineCommand command, CancellationToken ct)
+    {
+        if (command.Stock < 0)
         {
-            _repository = repository;
+            throw new ArgumentException("El stock no puede ser negativo.");
         }
 
-
-
-        public async Task CreateClinicMedicineAsync(CreateClinicMedicineCommand command, CancellationToken ct)
+        var clinicMedicine = new ClinicMedicine
         {
-            // 1. Validaciones de negocio
-            if (command.Stock < 0)
-                throw new ArgumentException("El stock no puede ser negativo.");
+            ClinicId = command.ClinicId,
+            MedicineId = command.MedicineId,
+            Stock = command.Stock,
+            Price = command.Price,
+            MinStock = command.MinStock,
+            ExpirationDate = command.ExpirationDate
+        };
 
-
-            // 2. Mapeo del Comando a la Entidad
-            var newClinicMedicine = new ClinicMedicine
-            {
-                ClinicId = command.ClinicId,
-                MedicineId = command.MedicineId,
-                Stock = command.Stock,
-                Price = command.Price,
-                MinStock = command.MinStock,
-                ExpirationDate = command.ExpirationDate
-            };
-
-            // 3. Guardado
-            await _repository.AddClinicMedicineAsync(newClinicMedicine, ct);
-        }
-        
-
-
+        await _repository.AddClinicMedicineAsync(clinicMedicine, ct);
     }
 }

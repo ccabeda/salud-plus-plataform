@@ -1,9 +1,4 @@
-﻿using Domain.Enum;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Domain.Enums;
 
 namespace Domain.Entities
 {
@@ -14,6 +9,5 @@ namespace Domain.Entities
         public TimeOnly StartHour { get; set; }
         public TimeOnly EndHour { get; set; }
         public WeekDays WeekDay { get; set; }
-
     }
 }

@@ -1,21 +1,10 @@
-﻿using Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Domain.Entities;
 
-namespace Application.Interfaces
+namespace Application.Interfaces;
+
+public interface IMedicineRepository
 {
-    public interface IMedicineRepository
-    {
-        
-        Task<int> AddAsync(Medicine medicine, CancellationToken ct);
-
-        
-        Task<Medicine?> GetByIdAsync(int id, CancellationToken ct);
-
-        Task<IReadOnlyList<Medicine>> GetAllAsync(CancellationToken ct);
-
-    }
+    Task<int> AddAsync(Medicine medicine, CancellationToken ct);
+    Task<Medicine?> GetByIdAsync(int id, CancellationToken ct);
+    Task<IReadOnlyList<Medicine>> GetAllAsync(CancellationToken ct);
 }

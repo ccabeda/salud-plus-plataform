@@ -4,7 +4,7 @@ using Application.UseCases.Users.Commands;
 using Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
+using MS_User.Extensions;
 
 namespace MS_User.Controllers;
 
@@ -54,7 +54,6 @@ public class AuthController : ControllerBase
 
     private int GetClinicId()
     {
-        var clinicIdClaim = User.FindFirstValue("clinicId");
-        return int.TryParse(clinicIdClaim, out var clinicId) ? clinicId : -1;
+        return User.GetClinicIdOrDefault();
     }
 }

@@ -1,68 +1,130 @@
-﻿using Application.Interfaces;
+using Application.Interfaces;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
-namespace Infrastructure.BackgroundJobs
+namespace Infrastructure.BackgroundJobs;
+
+public class ExpiredMedicineBackground : BackgroundService
 {
-    public class ExpiredMedicineBackground : BackgroundService
-    {
-        private readonly IServiceProvider _serviceProvider;
+    private readonly IServiceProvider _serviceProvider;
+    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly ILogger<ExpiredMedicineBackground> _logger;
+    private readonly string _userHealthUrl;
+    private readonly bool _enabled;
+    private readonly TimeSpan _interval;
+    private readonly TimeSpan _startupDelay;
+    private readonly TimeSpan _dependencyRetryDelay;
 
-        public ExpiredMedicineBackground(IServiceProvider serviceProvider)
+    public ExpiredMedicineBackground(
+        IServiceProvider serviceProvider,
+        IHttpClientFactory httpClientFactory,
+        IConfiguration configuration,
+        ILogger<ExpiredMedicineBackground> logger)
+    {
+        _serviceProvider = serviceProvider;
+        _httpClientFactory = httpClientFactory;
+        _logger = logger;
+
+        _enabled = configuration.GetValue("BackgroundJobs:ExpiredMedicine:Enabled", true);
+        _interval = TimeSpan.FromDays(Math.Max(1, configuration.GetValue("BackgroundJobs:ExpiredMedicine:IntervalDays", 7)));
+        _startupDelay = TimeSpan.FromSeconds(Math.Max(0, configuration.GetValue("BackgroundJobs:ExpiredMedicine:StartupDelaySeconds", 10)));
+        _dependencyRetryDelay = TimeSpan.FromSeconds(Math.Max(1, configuration.GetValue("BackgroundJobs:ExpiredMedicine:DependencyRetrySeconds", 2)));
+
+        var userBaseUrl = configuration["ExternalServices:UserBaseUrl"]
+            ?? throw new InvalidOperationException("ExternalServices:UserBaseUrl no está configurado.");
+        var userHealthPath = configuration["BackgroundJobs:ExpiredMedicine:UserHealthPath"] ?? "/health";
+
+        _userHealthUrl = $"{userBaseUrl.TrimEnd('/')}/{userHealthPath.TrimStart('/')}";
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        if (!_enabled)
         {
-            _serviceProvider = serviceProvider;
+            _logger.LogInformation("Background job de medicamentos vencidos deshabilitado por configuración.");
+            return;
         }
 
-        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        try
         {
-            // Espera hasta que MS User esté disponible
-            await WaitForUserService(stoppingToken);
+            if (_startupDelay > TimeSpan.Zero)
+            {
+                await Task.Delay(_startupDelay, stoppingToken);
+            }
+
+            await WaitForUserServiceAsync(stoppingToken);
 
             while (!stoppingToken.IsCancellationRequested)
             {
-                try
-                {
-                    using var scope = _serviceProvider.CreateScope();
-
-                    var handler = scope.ServiceProvider
-                        .GetRequiredService<IExpiredMedicineNotificationHandler>();
-
-                    await handler.NotifyExpiredMedicinesAsync(stoppingToken);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Error en background service: {ex.Message}");
-                }
-
-                await Task.Delay(TimeSpan.FromDays(7), stoppingToken);
+                await RunNotificationCycleAsync(stoppingToken);
+                await Task.Delay(_interval, stoppingToken);
             }
         }
-
-        private async Task WaitForUserService(CancellationToken ct)
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
-            using var client = new HttpClient();
+            _logger.LogInformation("Background job de medicamentos vencidos detenido.");
+        }
+    }
 
-            var url = "https://localhost:7002/swagger/index.html";
+    private async Task RunNotificationCycleAsync(CancellationToken stoppingToken)
+    {
+        try
+        {
+            using var scope = _serviceProvider.CreateScope();
+            var handler = scope.ServiceProvider.GetRequiredService<IExpiredMedicineNotificationHandler>();
 
-            while (!ct.IsCancellationRequested)
+            await handler.NotifyExpiredMedicinesAsync(stoppingToken);
+
+            _logger.LogInformation("Background job de medicamentos vencidos ejecutado correctamente.");
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error al ejecutar el background job de medicamentos vencidos.");
+        }
+    }
+
+    private async Task WaitForUserServiceAsync(CancellationToken stoppingToken)
+    {
+        var client = _httpClientFactory.CreateClient();
+
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            try
             {
-                try
-                {
-                    var response = await client.GetAsync(url, ct);
+                using var response = await client.GetAsync(_userHealthUrl, stoppingToken);
 
-                    if (response.IsSuccessStatusCode)
-                    {
-                        Console.WriteLine("MS-User disponible ✔");
-                        return;
-                    }
-                }
-                catch
+                if (response.IsSuccessStatusCode)
                 {
-                    Console.WriteLine("Esperando MS-User...");
+                    _logger.LogInformation("MS-User disponible para el background job de medicamentos vencidos.");
+                    return;
                 }
 
-                await Task.Delay(2000, ct);
+                _logger.LogWarning(
+                    "MS-User respondió {StatusCode} en {Url}. Reintentando en {DelaySeconds} segundos.",
+                    (int)response.StatusCode,
+                    _userHealthUrl,
+                    _dependencyRetryDelay.TotalSeconds);
             }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "No se pudo conectar con MS-User en {Url}. Reintentando en {DelaySeconds} segundos.",
+                    _userHealthUrl,
+                    _dependencyRetryDelay.TotalSeconds);
+            }
+
+            await Task.Delay(_dependencyRetryDelay, stoppingToken);
         }
     }
 }

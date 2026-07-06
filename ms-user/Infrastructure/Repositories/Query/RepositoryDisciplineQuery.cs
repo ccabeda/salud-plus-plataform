@@ -22,12 +22,16 @@ public class RepositoryDisciplineQuery : IRepositoryDisciplineQuery
 
     public async Task<bool> HasSpecialities(int id)
     {
-        return await _context.Specialities.AnyAsync(speciality => speciality.DisciplineId == id);
+        return await _context.Specialities
+            .AsNoTracking()
+            .AnyAsync(speciality => speciality.DisciplineId == id);
     }
 
     public async Task<PagedResultResponse<DisciplineResponse>> GetDisciplines(string? name, string? description, int page, int pageSize)
     {
-        var query = _context.Disciplines.AsQueryable();
+        var query = _context.Disciplines
+            .AsNoTracking()
+            .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(name))
         {

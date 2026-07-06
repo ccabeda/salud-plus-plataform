@@ -1,5 +1,6 @@
 import { apiConfig, getAppointmentUrl } from '../config/apiConfig';
 import { getAppointmentAuthHeaders, getAppointmentErrorMessage } from './appointmentService';
+import { readApiError } from './apiErrorService';
 import { getAuthHeaders } from './authStorageService';
 
 async function parseResponse(response) {
@@ -30,12 +31,11 @@ export async function fetchClinicApi(path, options = {}) {
     },
   });
 
-  const data = await parseResponse(response);
-
   if (!response.ok) {
-    throw new Error(data?.message ?? 'No se pudo completar la operación.');
+    throw new Error(await readApiError(response, 'No se pudo completar la operación.'));
   }
 
+  const data = await parseResponse(response);
   return data;
 }
 

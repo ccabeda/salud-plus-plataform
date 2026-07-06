@@ -1,22 +1,11 @@
 import { getHistoryUrl } from '../config/apiConfig';
+import { readApiError } from './apiErrorService';
 
 function getExerciseAuthHeaders(token) {
   return {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
-}
-
-async function getExerciseErrorMessage(response, fallback) {
-  const contentType = response.headers.get('content-type') ?? '';
-
-  if (contentType.includes('application/json')) {
-    const data = await response.json().catch(() => null);
-    return data?.message ?? data?.Message ?? data?.title ?? data?.Title ?? fallback;
-  }
-
-  const text = await response.text().catch(() => '');
-  return text || fallback;
 }
 
 export async function fetchPendingExercise(patientId, token) {
@@ -30,7 +19,7 @@ export async function fetchPendingExercise(patientId, token) {
   }
 
   if (!response.ok) {
-    throw new Error(await getExerciseErrorMessage(response, 'No se pudo obtener el ejercicio pendiente.'));
+    throw new Error(await readApiError(response, 'No se pudo obtener el ejercicio pendiente.'));
   }
 
   return response.json();
@@ -44,7 +33,7 @@ export async function fetchCompletedExercises(patientId, token, { page = 1, page
   );
 
   if (!response.ok) {
-    throw new Error(await getExerciseErrorMessage(response, 'No se pudieron obtener los ejercicios completados.'));
+    throw new Error(await readApiError(response, 'No se pudieron obtener los ejercicios completados.'));
   }
 
   const data = await response.json();
@@ -80,7 +69,7 @@ export async function completeExercise(medicalHistoryId, details, token) {
   );
 
   if (!response.ok) {
-    throw new Error(await getExerciseErrorMessage(response, 'No se pudo completar el ejercicio.'));
+    throw new Error(await readApiError(response, 'No se pudo completar el ejercicio.'));
   }
 
   const contentType = response.headers.get('content-type') ?? '';

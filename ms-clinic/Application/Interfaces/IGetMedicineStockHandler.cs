@@ -1,17 +1,9 @@
-﻿using Application.UseCases.ClinicsMedicines.Queries;
 using Application.DTOs;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Application.UseCases.ClinicsMedicines.Queries;
 
-namespace Application.Interfaces
+namespace Application.Interfaces;
+
+public interface IGetMedicineStockHandler
 {
-    public interface IGetMedicineStockHandler
-    {
-        Task<MedicineStockResponseDto> HandleAsync(GetMedicineStockQuery query, CancellationToken ct);
-
-
-    }
+    Task<MedicineStockResponseDto> HandleAsync(GetMedicineStockQuery query, CancellationToken ct);
 }

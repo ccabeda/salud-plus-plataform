@@ -1,9 +1,8 @@
-namespace Application.Interfaces
+namespace Application.Interfaces;
+
+public interface IUnitOfWork
 {
-    public interface IUnitOfWork
-    {
-        Task BeginTransactionAsync(CancellationToken ct = default);
-        Task CommitTransactionAsync(CancellationToken ct = default);
-        Task RollbackTransactionAsync(CancellationToken ct = default);
-    }
+    Task BeginTransactionAsync(CancellationToken ct = default);
+    Task CommitTransactionAsync(CancellationToken ct = default);
+    Task RollbackTransactionAsync(CancellationToken ct = default);
 }

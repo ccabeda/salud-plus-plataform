@@ -3,13 +3,6 @@ import { apiConfig } from '../../../config/apiConfig';
 
 const clinicBaseUrl = apiConfig.clinicBaseUrl;
 
-export const fallbackClinics = [
-  { id: 1, name: 'Salud+ Centro', venue: 'Av. Colon 1240, Cordoba', phoneNumber: '3514001001' },
-  { id: 2, name: 'Salud+ Norte', venue: 'Av. Rafael Nunez 4120, Cordoba', phoneNumber: '3514001002' },
-  { id: 3, name: 'Salud+ Nueva Cordoba', venue: 'Obispo Trejo 780, Cordoba', phoneNumber: '3514001003' },
-  { id: 4, name: 'Salud+ Villa Allende', venue: 'Rio de Janeiro 220, Villa Allende', phoneNumber: '3514001004' },
-];
-
 export const affiliationSteps = [
   {
     icon: 'bi-person-vcard',
@@ -72,7 +65,7 @@ const emptyMailForm = {
 export default function useClinicAffiliationHome() {
   const [showMailForm, setShowMailForm] = useState(false);
   const [contactModal, setContactModal] = useState(null);
-  const [clinics, setClinics] = useState(fallbackClinics);
+  const [clinics, setClinics] = useState([]);
   const [mailErrors, setMailErrors] = useState({});
   const [mailStatus, setMailStatus] = useState('');
   const [mailForm, setMailForm] = useState(emptyMailForm);
@@ -104,7 +97,7 @@ export default function useClinicAffiliationHome() {
           setClinics(mappedClinics);
         }
       })
-      .catch(() => setClinics(fallbackClinics));
+      .catch(() => setClinics([]));
   }, []);
 
   const handleMailFormChange = (event) => {

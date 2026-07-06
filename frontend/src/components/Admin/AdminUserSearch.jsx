@@ -3,6 +3,8 @@ import { apiConfig } from '../../config/apiConfig';
 import { fetchClinicApi, normalizeClinic } from '../../services/clinicService';
 import { getAuthHeaders, getAuthToken, getStoredAuthUser } from '../../services/authStorageService';
 import { decodeToken } from '../../utils/auth';
+import { readApiError } from '../../services/apiErrorService';
+import PaginationControls from '../shared/PaginationControls';
 import './AdminForms.css';
 
 const pageSize = 10;
@@ -276,7 +278,6 @@ export default function AdminUserSearch() {
     ? Math.max(0, totalCount - 1)
     : totalCount;
   const totalPages = Math.max(1, Math.ceil(totalVisibleCount / pageSize));
-  const hasNextPage = currentPage < totalPages;
   const selectedEditClinic = editForm
     ? clinicOptions.find((clinic) => String(clinic.id) === String(editForm.clinicId))
     : null;
@@ -596,7 +597,7 @@ export default function AdminUserSearch() {
 
       const data = await response.json().catch(() => null);
       if (!response.ok) {
-        throw new Error(data?.message ?? 'No se pudo editar el usuario.');
+        throw new Error(data?.message ?? await readApiError(response, 'No se pudo editar el usuario.'));
       }
 
       const specialityId = editingUser.specialityId ?? editingUser.SpecialityId;
@@ -702,7 +703,7 @@ export default function AdminUserSearch() {
 
       const data = await response.json().catch(() => null);
       if (!response.ok) {
-        throw new Error(data?.message ?? 'No se pudo crear el usuario.');
+        throw new Error(data?.message ?? await readApiError(response, 'No se pudo crear el usuario.'));
       }
 
       closeCreateModal();
@@ -724,14 +725,13 @@ export default function AdminUserSearch() {
       setIsDeletingUser(true);
       setStatus({ type: '', message: '' });
       setDeleteStatus('');
-      const response = await fetch(`${apiConfig.userApiUrl}/users/${deletingUser.id}/DeleteUser`, {
+      const response = await fetch(`${apiConfig.userApiUrl}/users/${deletingUser.id}`, {
         method: 'DELETE',
         headers: getAuthHeaders(),
       });
 
       if (!response.ok) {
-        const data = await response.json().catch(() => null);
-        throw new Error(data?.message ?? 'No se pudo borrar el usuario.');
+        throw new Error(await readApiError(response, 'No se pudo borrar el usuario.'));
       }
 
       setDeletingUser(null);
@@ -882,25 +882,12 @@ export default function AdminUserSearch() {
         })}
 
         {!isLoading && totalVisibleCount > pageSize && (
-          <div className="d-flex justify-content-center align-items-center mt-4 mb-2 gap-3 directory-pagination">
-            <button
-              className={`btn btn-salud px-4 ${currentPage === 1 ? 'invisible' : ''}`}
-              type="button"
-              onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-              disabled={currentPage === 1}
-            >
-              <i className="bi bi-chevron-left me-2" /> Anterior
-            </button>
-            <span className="text-teal-custom fw-bold">Página {currentPage}</span>
-            <button
-              className={`btn btn-salud px-4 ${!hasNextPage ? 'invisible' : ''}`}
-              type="button"
-              onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
-              disabled={!hasNextPage}
-            >
-              Siguiente <i className="bi bi-chevron-right ms-2" />
-            </button>
-          </div>
+          <PaginationControls
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPrevious={() => setCurrentPage((page) => Math.max(1, page - 1))}
+            onNext={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+          />
         )}
       </div>
 

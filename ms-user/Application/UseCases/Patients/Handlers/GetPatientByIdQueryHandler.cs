@@ -1,4 +1,5 @@
 using Application.DTOs;
+using Application.Exceptions;
 using Application.Interfaces.IHandlers;
 using Application.Interfaces.IRepository.IQuery;
 using Application.UseCases.Patients.Queries;
@@ -20,6 +21,11 @@ public class GetPatientByIdQueryHandler : IGetPatientByIdQueryHandler
         if (patient is null)
         {
             throw new KeyNotFoundException("El paciente indicado no existe.");
+        }
+
+        if (!query.AllowCrossClinicAccess && query.RequesterClinicId.HasValue && patient.ClinicId != query.RequesterClinicId.Value)
+        {
+            throw new ForbiddenAccessException("No tenes permisos para acceder a este paciente.");
         }
 
         return patient;

@@ -1,12 +1,10 @@
-﻿
 using Application.Response;
 using Domain.Exceptions;
-using Microsoft.EntityFrameworkCore;
 using System.Data;
 using System.Net;
 using System.Text.Json;
 
-namespace Presentation.Middlewares
+namespace Api.Middlewares
 {
     public class ExceptionMiddleware
     {
@@ -42,23 +40,17 @@ namespace Presentation.Middlewares
         {
             context.Response.ContentType = "application/json";
 
-            // Mapeamos tipos de excepciones a codigos HTTP
             var statusCode = exception switch
             {
-                // --- 400 Bad Request ---
                 ApplicationException => (int)HttpStatusCode.BadRequest,
                 ArgumentException => (int)HttpStatusCode.BadRequest,
                 BadRequestException =>(int)HttpStatusCode.BadRequest,
-                // --- 401 Unauthorized ---
                 UnauthorizedException => (int)HttpStatusCode.Unauthorized,
-                // --- 404 Not Found ---
                 KeyNotFoundException => (int)HttpStatusCode.NotFound,   
                 NotFoundException => (int)HttpStatusCode.NotFound,
-                // --- 409 Conflict ---
                 DuplicateNameException => (int)HttpStatusCode.Conflict,
                 InvalidOperationException => (int)HttpStatusCode.Conflict, 
                 ConflictException => (int)HttpStatusCode.Conflict,
-                // --- 500 Server Error ---
                 _ => (int)HttpStatusCode.InternalServerError         
             };
 

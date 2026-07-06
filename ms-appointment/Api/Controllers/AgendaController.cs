@@ -1,13 +1,13 @@
-﻿using Application.Interfaces.IHandler;
-using Application.UseCases._Agenda.Commands;
+using Application.Interfaces.IHandler;
+using Application.UseCases.Agendas.Commands;
 using Domain.Entities;
 using Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace MS_User.Controllers
+namespace Api.Controllers
 {
-    [Route("api/v1/clinics/1")]
+    [Route("api/v1/clinics/{clinicId:int}")]
     [ApiController]
     public class AgendaController : ControllerBase
     {

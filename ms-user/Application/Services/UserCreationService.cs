@@ -4,7 +4,6 @@ using Application.UseCases.Users.Commands;
 using Domain.Entities;
 using Domain.Enums;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using System.ComponentModel.DataAnnotations;
 
 namespace Application.Services;
@@ -53,7 +52,7 @@ public class UserCreationService
             EntityId = user.Id.ToString(),
             Details = $"{{\"clinicId\":{user.ClinicId},\"concurrencyStamp\":\"{user.ConcurrencyStamp}\"}}"
         };
-        await _auditlogService.createAuditLog(audit);
+        await _auditlogService.CreateAuditLog(audit);
 
         return  user;
     }
@@ -97,28 +96,6 @@ public class UserCreationService
         {
             throw new InvalidOperationException("La contraseña debe tener al menos 4 caracteres.");
         }
-    }
-
-
-    public async Task<User> ChangeUserPassword(string mail, string currentPassword, string newPassword)
-    
-    {
-        var user = await _userManager.FindByEmailAsync(mail);
-        
-        if (user == null)
-        {
-            throw new InvalidOperationException("Usuario no encontrado.");
-        }
-
-
-        // Change the password
-        var result = await _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
-        EnsureSucceeded(result);
-
-        var user2 = await _userManager.FindByEmailAsync(mail);
-
-        return user2;
-
     }
 
     private static void EnsureSucceeded(IdentityResult result)

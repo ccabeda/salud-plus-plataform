@@ -1,18 +1,17 @@
 using Application.DTOs;
-using Application.Interfaces.Handlers._IMedicalHistories;
+using Api.Services;
+using Application.Interfaces.Handlers.MedicalHistories;
 using Application.Interfaces.Services;
-using Application.UseCases._MedicalHistories.Commands;
-using Application.UseCases._MedicalHistories.Handlers;
-using Application.UseCases._MedicalHistories.Queries;
+using Application.UseCases.MedicalHistories.Commands;
+using Application.UseCases.MedicalHistories.Queries;
 using Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
 
 namespace Api.Controllers
 {
     [ApiController]
-    [Route("api/v1/clinics/1")]
+    [Route("api/v1/clinics/{clinicId:int}")]
     [Authorize(Roles = "Admin,Professional,Patient")]
     public class MedicalHistoriesController : ControllerBase
     {
@@ -27,7 +26,7 @@ namespace Api.Controllers
         private readonly IGetCompletedExercisesByPatientIdQueryHandler _getCompletedExercisesHandler;
         private readonly IGetAbandonmentCountByMonthQueryHandler _getAbandonmentCountHandler;
         private readonly IPdfReportService _pdfReportService;
-        private readonly IPatientService _patientService;
+        private readonly IPatientAccessValidator _patientAccessValidator;
         
         public MedicalHistoriesController(
             ICreateMedicalHistoryCommandHandler createHandler,
@@ -41,7 +40,7 @@ namespace Api.Controllers
             IGetCompletedExercisesByPatientIdQueryHandler getCompletedExercisesHandler,
             IGetAbandonmentCountByMonthQueryHandler getAbandonmentCountHandler,
             IPdfReportService pdfReportService,
-            IPatientService patientService)
+            IPatientAccessValidator patientAccessValidator)
         {
             _createHandler = createHandler;
             _deleteMeditalHistoryHandler = deleteMeditalHistoryHandler;
@@ -54,7 +53,7 @@ namespace Api.Controllers
             _getCompletedExercisesHandler = getCompletedExercisesHandler;
             _getAbandonmentCountHandler = getAbandonmentCountHandler;
             _pdfReportService = pdfReportService;
-            _patientService = patientService;
+            _patientAccessValidator = patientAccessValidator;
         }
 
         /// <summary>
@@ -67,10 +66,10 @@ namespace Api.Controllers
         [ProducesResponseType(typeof(int), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        public async Task<IActionResult> Create([FromBody] CreateMedicalHistoryCommand command)
+        public async Task<IActionResult> Create([FromRoute] int clinicId, [FromBody] CreateMedicalHistoryCommand command)
         {
             var id = await _createHandler.HandleAsync(command);
-            return CreatedAtAction(nameof(GetById), new { id = id }, id);
+            return CreatedAtAction(nameof(GetById), new { clinicId, id }, id);
         }
 
         [HttpGet("medical-histories")]
@@ -92,12 +91,7 @@ namespace Api.Controllers
         public async Task<IActionResult> GetById(int id)
         {
             var query = new GetMedicalHistoryByIdQuery { Id = id };
-            var result = await _getByIdHandler.HandleAsync(query);
-
-            if (result == null)
-                return NotFound(new { Message = $"No se encontró el historial médico con ID {id}." });
-
-            return Ok(result);
+            return Ok(await _getByIdHandler.HandleAsync(query));
         }
 
         [HttpPut("medical-histories/{id:int}")]
@@ -133,11 +127,7 @@ namespace Api.Controllers
         public async Task<IActionResult> CompleteExercise(int id, [FromBody] CompleteMedicalHistoryExerciseCommand command)
         {
             var history = await _getByIdHandler.HandleAsync(new GetMedicalHistoryByIdQuery { Id = id });
-            if (history == null)
-                return NotFound(new { Message = $"No se encontró el historial médico con ID {id}." });
-
-            if (!await CurrentPatientCanAccessAsync(history.PatientId))
-                return Forbid();
+            await _patientAccessValidator.EnsureCurrentPatientCanAccessAsync(User, history.PatientId);
 
             command.MedicalHistoryId = id;
             var points = await _completeExerciseHandler.HandleAsync(command);
@@ -156,12 +146,7 @@ namespace Api.Controllers
         public async Task<IActionResult> DownloadMedicalHistoryPdf(int id)
         {
             var query = new GetMedicalHistoryByIdQuery { Id = id };
-            var history = await _getByIdHandler.HandleAsync(query);
-
-            if (history == null)
-                return NotFound(new { Message = $"No se encontró el historial médico con ID {id}." });
-
-            var pdfBytes = _pdfReportService.GenerateMedicalHistoryPdf(history);
+            var pdfBytes = _pdfReportService.GenerateMedicalHistoryPdf(await _getByIdHandler.HandleAsync(query));
             Response.Headers.Append("Content-Disposition", $"inline; filename=reporte-clinico-{id}.pdf");
             return File(pdfBytes, "application/pdf");
         }
@@ -187,16 +172,10 @@ namespace Api.Controllers
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> GetPendingExerciseByPatientId(int patientId)
         {
-            if (!await CurrentPatientCanAccessAsync(patientId))
-                return Forbid();
+            await _patientAccessValidator.EnsureCurrentPatientCanAccessAsync(User, patientId);
 
             var query = new GetPendingExerciseByPatientIdQuery { PatientId = patientId };
-            var result = await _getPendingExerciseHandler.HandleAsync(query);
-
-            if (result == null)
-                return NotFound(new { Message = $"No se encontró ningún ejercicio pendiente para el paciente {patientId}." });
-
-            return Ok(result);
+            return Ok(await _getPendingExerciseHandler.HandleAsync(query));
         }
 
         [HttpGet("patients/{patientId:int}/medical-histories/completed-exercises")]
@@ -208,8 +187,7 @@ namespace Api.Controllers
                         [FromQuery] int pageNumber = 1,
                         [FromQuery] int pageSize = 10)
         {
-            if (!await CurrentPatientCanAccessAsync(patientId))
-                return Forbid();
+            await _patientAccessValidator.EnsureCurrentPatientCanAccessAsync(User, patientId);
 
             var query = new GetCompletedExercisesByPatientIdQuery
             {
@@ -220,27 +198,6 @@ namespace Api.Controllers
             };
             var result = await _getCompletedExercisesHandler.HandleAsync(query);
             return Ok(result);
-        }
-
-        private async Task<bool> CurrentPatientCanAccessAsync(int patientId)
-        {
-            if (!User.IsInRole("Patient"))
-                return true;
-
-            var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!int.TryParse(userIdValue, out var currentUserId))
-                return false;
-
-            var patientData = await _patientService.GetPatientDataFromPatientsIdsAsync(new List<int> { patientId });
-            var patient = patientData.FirstOrDefault();
-
-            if (patient == null)
-                return false;
-
-            if (patient.UserId == patientId)
-                return false;
-
-            return patient.UserId == currentUserId;
         }
 
         [HttpGet("patients/{patientId:int}/medical-histories/download")]

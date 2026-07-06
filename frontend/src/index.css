@@ -77,3 +77,12 @@ body {
 .text-teal-custom {
   color: var(--theme-teal);
 }
+
+.app-loading {
+  min-height: 100vh;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--theme-teal);
+  font-weight: 700;
+}

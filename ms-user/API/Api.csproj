@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>MS_User</RootNamespace>
+    <UserSecretsId>89993529-8c88-45d7-bdb5-3da3de19cd92</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

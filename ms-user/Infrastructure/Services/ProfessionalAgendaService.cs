@@ -44,16 +44,7 @@ public class ProfessionalAgendaService : IProfessionalAgendaService
             Content = JsonContent.Create(agendas)
         };
 
-        var authorization = _httpContextAccessor.HttpContext?
-            .Request
-            .Headers
-            .Authorization
-            .ToString();
-
-        if (!string.IsNullOrWhiteSpace(authorization))
-        {
-            request.Headers.TryAddWithoutValidation("Authorization", authorization);
-        }
+        request.ForwardAuthorizationHeader(_httpContextAccessor);
 
         var response = await _httpClient.SendAsync(request);
         if (!response.IsSuccessStatusCode)
@@ -82,8 +73,10 @@ public class ProfessionalAgendaService : IProfessionalAgendaService
             .FindFirst("clinicId")?.Value;
 
         if (int.TryParse(clinicIdClaim, out var clinicId))
+        {
             return clinicId;
+        }
 
-        return 1;
+        throw new InvalidOperationException("No se pudo identificar la clínica del usuario autenticado.");
     }
 }

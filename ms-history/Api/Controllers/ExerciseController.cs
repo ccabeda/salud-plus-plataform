@@ -1,14 +1,14 @@
-using Application.Interfaces.Handlers._IExercises;
+using Application.Interfaces.Handlers.Exercises;
 using Microsoft.AspNetCore.Authorization;
-using Application.UseCases._Exercises.Commands;
-using Application.UseCases._Exercises.Queries;
+using Application.UseCases.Exercises.Commands;
+using Application.UseCases.Exercises.Queries;
 using Domain.Entities;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers
 {
     [ApiController]
-    [Route("api/v1/clinics/1")]
+    [Route("api/v1/clinics/{clinicId:int}")]
     [Authorize(Roles = "Admin,Professional")]
     public class ExerciseController : ControllerBase
     {
@@ -38,10 +38,10 @@ namespace Api.Controllers
         [ProducesResponseType(typeof(int), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        public async Task<IActionResult> CreateExercise([FromBody] CreateExerciseCommand command)
+        public async Task<IActionResult> CreateExercise([FromRoute] int clinicId, [FromBody] CreateExerciseCommand command)
         {
             var id = await _createExerciseHandler.HandleAsync(command);
-            return CreatedAtAction(nameof(GetById), new { id = id }, id);
+            return CreatedAtAction(nameof(GetById), new { clinicId, id }, id);
         }
 
         [HttpGet("exercises")]
@@ -62,12 +62,7 @@ namespace Api.Controllers
         public async Task<IActionResult> GetById(int id)
         {
             var query = new GetExerciseByIdQuery { Id = id };
-            var result = await _getExerciseByIdQueryHandler.HandleAsync(query);
-
-            if (result == null)
-                return NotFound(new { Message = $"No se encontró el ejercicio con ID {id}." });
-
-            return Ok(result);
+            return Ok(await _getExerciseByIdQueryHandler.HandleAsync(query));
         }
 
         [HttpPut("exercises/{id:int}")]

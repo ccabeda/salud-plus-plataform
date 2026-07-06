@@ -1,4 +1,4 @@
-﻿using Application.UseCases._Agenda.Commands;
+using Application.UseCases.Agendas.Commands;
 using System;
 using System.Collections.Generic;
 using System.Linq;

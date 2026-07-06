@@ -1,4 +1,4 @@
-﻿using Application.Interfaces.IRepository.ICommand;
+using Application.Interfaces.IRepository.ICommand;
 using Domain.Entities;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;

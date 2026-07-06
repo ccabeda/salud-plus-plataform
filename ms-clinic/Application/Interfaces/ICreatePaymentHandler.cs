@@ -1,20 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Application.UseCases.Payments.Commands;
 
-namespace Application.Interfaces
+namespace Application.Interfaces;
+
+public interface ICreatePaymentHandler
 {
-    public interface ICreatePaymentHandler
-    {
-
-        Task CreatePaymentAsync(
-            CreatePaymentCommand command,
-            CancellationToken ct);
-
-
-
-    }
+    Task HandleAsync(CreatePaymentCommand command, CancellationToken ct);
 }

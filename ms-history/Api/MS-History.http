@@ -1,6 +1,6 @@
-@MS_User_HostAddress = http://localhost:5000
+@MS_History_HostAddress = https://localhost:7004
 
-GET {{MS_User_HostAddress}}/weatherforecast/
+GET {{MS_History_HostAddress}}/health
 Accept: application/json
 
 ###

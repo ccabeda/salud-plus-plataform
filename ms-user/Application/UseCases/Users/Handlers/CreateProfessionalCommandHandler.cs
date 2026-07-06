@@ -98,6 +98,24 @@ public class CreateProfessionalCommandHandler : ICreateProfessionalCommandHandle
                 throw new InvalidOperationException("La hora de inicio de agenda debe ser menor a la hora de fin.");
             }
         }
+
+        var agendasByDay = command.Agendas
+            .GroupBy(agenda => agenda.WeekDay.Trim(), StringComparer.OrdinalIgnoreCase);
+
+        foreach (var dayGroup in agendasByDay)
+        {
+            var orderedAgendas = dayGroup
+                .OrderBy(agenda => agenda.StartHour)
+                .ToList();
+
+            for (var i = 1; i < orderedAgendas.Count; i++)
+            {
+                if (orderedAgendas[i].StartHour < orderedAgendas[i - 1].EndHour)
+                {
+                    throw new InvalidOperationException("Las agendas del profesional no pueden solaparse.");
+                }
+            }
+        }
     }
 
     private async Task ValidateSpecialityExists(CreateProfessionalCommand command)

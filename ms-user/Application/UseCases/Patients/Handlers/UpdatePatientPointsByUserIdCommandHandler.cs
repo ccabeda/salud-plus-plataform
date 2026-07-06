@@ -2,6 +2,7 @@ using Application.DTOs;
 using Application.Interfaces.IHandlers;
 using Application.Interfaces.IRepository.ICommand;
 using Application.Interfaces.IRepository.IQuery;
+using Application.Services;
 using Application.UseCases.Patients.Commands;
 
 namespace Application.UseCases.Patients.Handlers;
@@ -29,12 +30,10 @@ public class UpdatePatientPointsByUserIdCommandHandler : IUpdatePatientPointsByU
             throw new KeyNotFoundException("El usuario o paciente indicado no existe.");
         }
 
-        patient.Points += command.Points;
-        patient.Level = ResolveLevel(patient.Points);
+        patient.Points = PatientLevelService.NormalizePoints(patient.Points + command.Points);
+        patient.Level = PatientLevelService.ResolveLevelName(patient.Points);
 
-        if(patient.Points < 0) patient.Points = 0;
-
-        await _repositoryPatientCommand.UpdatePatientAsync(patient);
+        _repositoryPatientCommand.UpdatePatient(patient);
         await _repositoryPatientCommand.SavePatientAsync();
 
         return new PatientPointsResponse
@@ -46,23 +45,4 @@ public class UpdatePatientPointsByUserIdCommandHandler : IUpdatePatientPointsByU
         };
     }
 
-    private static string ResolveLevel(int points)
-    {
-        if (points <= 100)
-        {
-            return "Bronze";
-        }
-
-        if (points <= 300)
-        {
-            return "Silver";
-        }
-
-        if (points <= 600)
-        {
-            return "Gold";
-        }
-
-        return "Platinum";
-    }
 }

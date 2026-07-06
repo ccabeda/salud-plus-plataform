@@ -1,9 +1,4 @@
-﻿using Domain.Enum;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Domain.Enums;
 
 namespace Domain.Entities
 {
@@ -18,7 +13,7 @@ namespace Domain.Entities
         public bool MotivationalMessage { get; set; } = false;
         public Appointment Appointment { get; set; } = null!;
 
-        public virtual ICollection<AttachedFile> AttachedFiles { get; set; } = new List<AttachedFile>();
+        public ICollection<AttachedFile> AttachedFiles { get; set; } = new List<AttachedFile>();
     }
 }
 

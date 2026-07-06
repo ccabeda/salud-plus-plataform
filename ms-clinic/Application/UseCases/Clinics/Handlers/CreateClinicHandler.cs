@@ -1,69 +1,99 @@
-﻿using Application.Interfaces;
+using Application.Interfaces;
 using Application.UseCases.Clinics.Commands;
 using Domain.Entities;
 
-namespace Application.UseCases.Clinics.Handlers
-{
-    public class CreateClinicHandler : ICreateClinicHandler
-    {
-        private readonly IClinicRepository _clinicRepository;
-        private readonly IMicroserviceUser _microserviceUser;
+namespace Application.UseCases.Clinics.Handlers;
 
-        public CreateClinicHandler(IClinicRepository clinicRepository, IMicroserviceUser microserviceUser)
+public class CreateClinicHandler : ICreateClinicHandler
+{
+    private readonly IClinicRepository _clinicRepository;
+    private readonly IMicroserviceUser _microserviceUser;
+
+    public CreateClinicHandler(IClinicRepository clinicRepository, IMicroserviceUser microserviceUser)
+    {
+        _clinicRepository = clinicRepository;
+        _microserviceUser = microserviceUser;
+    }
+
+    public async Task<int> HandleAsync(CreateClinicCommand command, CancellationToken ct = default)
+    {
+        Validate(command);
+
+        var clinic = new Clinic
         {
-            _clinicRepository = clinicRepository;
-            _microserviceUser = microserviceUser;
+            Name = command.Name,
+            Venue = command.Venue,
+            PhoneNumber = command.PhoneNumber!
+        };
+
+        await _clinicRepository.AddAsync(clinic, ct);
+        await _clinicRepository.AddClinicAdminsAsync(clinic.Id, command.AdminIds, ct);
+
+        await CreateClinicServiceAccountsAsync(clinic, ct);
+
+        return clinic.Id;
+    }
+
+    private static void Validate(CreateClinicCommand command)
+    {
+        if (string.IsNullOrWhiteSpace(command.Name))
+        {
+            throw new ArgumentException("El nombre de la clínica es obligatorio y no puede estar vacío.");
         }
 
-        public async Task<int> HandleAsync(CreateClinicCommand command, CancellationToken ct = default)
+        if (command.Name.Length > 150)
         {
-            if (string.IsNullOrWhiteSpace(command.Name))
-                throw new ArgumentException("El nombre de la clinica es obligatorio y no puede estar vacio.");
-            if (command.Name.Length > 150)
-                throw new ArgumentException("El nombre de la clinica no puede superar los 150 caracteres.");
-            if (string.IsNullOrWhiteSpace(command.Venue))
-                throw new ArgumentException("La direccion de la clinica es obligatoria.");
-            if (command.Venue.Length > 250)
-                throw new ArgumentException("La direccion de la clinica no puede superar los 250 caracteres.");
-            if (string.IsNullOrWhiteSpace(command.PhoneNumber))
-                throw new ArgumentException("El numero de telefono es obligatorio.");
-            if (command.PhoneNumber.Length > 20)
-                throw new ArgumentException("El numero de telefono no puede superar los 20 caracteres.");
-            if (!command.PhoneNumber.All(c => char.IsDigit(c) || c == '+'))
-                throw new ArgumentException("El formato del telefono no es valido. Solo se permiten numeros y el signo '+'.");
-            if (command.AdminId <= 0)
-                throw new ArgumentException("El ID del administrador asociado debe ser un numero positivo.");
+            throw new ArgumentException("El nombre de la clínica no puede superar los 150 caracteres.");
+        }
 
-            var newClinic = new Clinic
-            {
-                Name = command.Name,
-                Venue = command.Venue,
-                PhoneNumber = command.PhoneNumber,
-                AdminId = command.AdminId
-            };
+        if (string.IsNullOrWhiteSpace(command.Venue))
+        {
+            throw new ArgumentException("La dirección de la clínica es obligatoria.");
+        }
 
-            await _clinicRepository.AddAsync(newClinic, ct);
+        if (command.Venue.Length > 250)
+        {
+            throw new ArgumentException("La dirección de la clínica no puede superar los 250 caracteres.");
+        }
 
-            var clinicId = newClinic.Id;
+        if (string.IsNullOrWhiteSpace(command.PhoneNumber))
+        {
+            throw new ArgumentException("El número de teléfono es obligatorio.");
+        }
 
-            var normalizedName = command.Name.ToLowerInvariant().Replace(" ", "-");
-            var appointmentEmail = $"appointment.{normalizedName}@salud.com";
-            var historyEmail = $"history.{normalizedName}@salud.com";
-            var password = Guid.NewGuid().ToString("N")[..12];
+        if (command.PhoneNumber.Length > 20)
+        {
+            throw new ArgumentException("El número de teléfono no puede superar los 20 caracteres.");
+        }
 
-            try
-            {
-                await _microserviceUser.CreateServiceAccountAsync(
-                    appointmentEmail, password, "ClinicWorker", clinicId);
+        if (!command.PhoneNumber.All(c => char.IsDigit(c) || c == '+'))
+        {
+            throw new ArgumentException("El formato del teléfono no es válido. Solo se permiten números y el signo '+'.");
+        }
 
-                await _microserviceUser.CreateServiceAccountAsync(
-                    historyEmail, password, "ClinicWorker", clinicId);
-            }
-            catch
-            {
-            }
+        if (command.AdminIds.Count == 0 || command.AdminIds.Any(adminId => adminId <= 0))
+        {
+            throw new ArgumentException("La clínica debe tener al menos un administrador válido.");
+        }
+    }
 
-            return clinicId;
+    private async Task CreateClinicServiceAccountsAsync(Clinic clinic, CancellationToken ct)
+    {
+        var normalizedName = clinic.Name.ToLowerInvariant().Replace(" ", "-");
+        var appointmentEmail = $"appointment.{normalizedName}@salud.com";
+        var historyEmail = $"history.{normalizedName}@salud.com";
+        var password = Guid.NewGuid().ToString("N")[..12];
+
+        try
+        {
+            await _microserviceUser.CreateServiceAccountAsync(
+                appointmentEmail, password, "ClinicWorker", clinic.Id);
+
+            await _microserviceUser.CreateServiceAccountAsync(
+                historyEmail, password, "ClinicWorker", clinic.Id);
+        }
+        catch
+        {
         }
     }
 }

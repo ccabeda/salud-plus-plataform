@@ -1,3 +1,4 @@
+using Application.Exceptions;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 
@@ -29,6 +30,10 @@ public class ExceptionHandlingMiddleware
         catch (UnauthorizedAccessException ex)
         {
             await HandleExceptionAsync(context, StatusCodes.Status401Unauthorized, ex.Message);
+        }
+        catch (ForbiddenAccessException ex)
+        {
+            await HandleExceptionAsync(context, StatusCodes.Status403Forbidden, ex.Message);
         }
         catch (Exception ex)
         {

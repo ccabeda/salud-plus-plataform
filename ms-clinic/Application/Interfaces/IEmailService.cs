@@ -1,17 +1,6 @@
-﻿
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+namespace Application.Interfaces;
 
-namespace Application.Interfaces
+public interface IEmailService
 {
-    public interface IEmailService
-    {
-        Task SendEmailAsync(string to, string subject, string body, string attachmentName, byte[] attachmentData);
-
-
-
-    }
+    Task SendEmailAsync(string to, string subject, string body, string attachmentName, byte[] attachmentData);
 }

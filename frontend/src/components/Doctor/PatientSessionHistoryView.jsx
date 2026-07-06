@@ -51,10 +51,12 @@ export default function PatientSessionHistoryView({
   const activeMonthIndex = useMemo(() => (
     monthlyPeriods.findIndex((period) => period.key === resolvedActiveMonthKey)
   ), [monthlyPeriods, resolvedActiveMonthKey]);
-  const activeMonth = activeMonthIndex >= 0
-    ? monthlyPeriods[activeMonthIndex]
-    : monthlyPeriods[monthlyPeriods.length - 1] ?? null;
-  const visibleRows = activeMonth?.sessions ?? [];
+  const activeMonth = useMemo(() => (
+    activeMonthIndex >= 0
+      ? monthlyPeriods[activeMonthIndex]
+      : monthlyPeriods[monthlyPeriods.length - 1] ?? null
+  ), [activeMonthIndex, monthlyPeriods]);
+  const visibleRows = useMemo(() => activeMonth?.sessions ?? [], [activeMonth]);
 
   useEffect(() => {
     if (visibleRows.length === 0) {

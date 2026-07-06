@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,7 +8,7 @@ namespace Application.DTOs
 {
     public class MetricsToChartDto
     {
-        public List<SessionDto> Sessions { get; set; }
+        public List<SessionDto> Sessions { get; set; } = [];
         public bool IsPatientWorseningAlert { get; set; } = false;
     }
 }

@@ -1,10 +1,11 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>MS_User</RootNamespace>
+    <RootNamespace>Api</RootNamespace>
+    <UserSecretsId>0d9defa9-ed87-4ba1-af4e-25c97391b8b3</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

@@ -1,6 +1,6 @@
-﻿using Application.DTOs;
+using Application.DTOs;
 using Application.Interfaces.IRepository.IQuery;
-using Domain.Enum;
+using Domain.Enums;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using System;

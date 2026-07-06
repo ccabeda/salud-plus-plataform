@@ -1,7 +1,7 @@
-﻿using Application.Interfaces.IHandler;
+using Application.Interfaces.IHandler;
 using Application.Interfaces.IService;
-using Application.UseCases._AuditLogs.Commands;
-using Application.UseCases._Session.Commands;
+using Application.UseCases.AuditLogs.Commands;
+using Application.UseCases.Sessions.Commands;
 
 
 
@@ -11,12 +11,12 @@ using Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using MS_User.WebRequestDto;
+using Api.WebRequestDto;
 using System.Text.Json;
 
-namespace MS_User.Controllers
+namespace Api.Controllers
 {
-    [Route("api/v1/clinics/1")]
+    [Route("api/v1/clinics/{clinicId:int}")]
     [ApiController]
     public class SessionController : ControllerBase
     {
@@ -97,7 +97,7 @@ namespace MS_User.Controllers
                 Fluency = request.Fluency,
                 VocalPitch = request.VocalPitch,
                 SpeechRate = request.SpeechRate,
-                AuditoryComprehencion = request.AuditoryComprehencion,
+                AuditoryComprehension = request.AuditoryComprehension,
             };
 
             if (request.Files != null && request.Files.Count > 0)

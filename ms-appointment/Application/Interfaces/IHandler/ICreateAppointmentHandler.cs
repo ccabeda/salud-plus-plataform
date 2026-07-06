@@ -1,4 +1,4 @@
-﻿using Application.UseCases._Appointment.Commands;
+using Application.UseCases.Appointments.Commands;
 using System;
 using System.Collections.Generic;
 using System.Linq;

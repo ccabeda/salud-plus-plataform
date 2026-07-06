@@ -42,7 +42,7 @@ public class UpdateSpecialityCommandHandler : IUpdateSpecialityCommandHandler
         speciality.Name = command.Name;
         speciality.Description = command.Description;
 
-        await _repositorySpecialityCommand.Update(speciality);
+        _repositorySpecialityCommand.Update(speciality);
         await _repositorySpecialityCommand.Save();
 
         return new SpecialityResponse

@@ -9,5 +9,5 @@ public interface IRepositoryUserQuery
     Task<string?> GetRoleByUserId(int userId);
     Task<PagedResultResponse<UserListItemResponse>> GetUsers(string? name, string? email, string? role, int? specialityId, int? clinicId, bool includeServiceAccounts, int page, int pageSize);
 
-    public Task<List<User?>> GetSecretariesByClinicId(int clinicId, CancellationToken ct = default);
+    Task<List<User>> GetSecretariesByClinicId(int clinicId, CancellationToken ct = default);
 }

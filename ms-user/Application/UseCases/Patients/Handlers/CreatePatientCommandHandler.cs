@@ -46,7 +46,7 @@ public class CreatePatientCommandHandler : ICreatePatientCommandHandler
         return new UserCreatedByAdminResponse
         {
             Id      = user.Id,
-            Email   = user.Email,
+            Email   = user.Email ?? string.Empty,
             Name    = user.Name,
             Surname = user.Surname,
             Role    = UserRoles.Patient

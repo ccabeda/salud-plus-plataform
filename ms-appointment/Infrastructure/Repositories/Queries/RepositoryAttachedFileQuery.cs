@@ -1,4 +1,4 @@
-﻿using Application.Interfaces.IRepository.IQuery;
+using Application.Interfaces.IRepository.IQuery;
 using Domain.Entities;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;

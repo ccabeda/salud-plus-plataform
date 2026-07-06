@@ -4,5 +4,5 @@ namespace Application.Interfaces.IServices;
 
 public interface IAuditLogService
 {
-    Task<HttpResponseMessage> createAuditLog(CreateAuditLogRequest LogRequest);
+    Task CreateAuditLog(CreateAuditLogRequest logRequest);
 }

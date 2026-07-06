@@ -1,4 +1,5 @@
 using Application.DTOs;
+using Application.Exceptions;
 using Application.Interfaces.IHandlers;
 using Application.Interfaces.IRepository.ICommand;
 using Application.Interfaces.IRepository.IQuery;
@@ -27,12 +28,17 @@ public class UpdatePatientHandler : IUpdatePatientHandler
             throw new KeyNotFoundException("El paciente indicado no existe.");
         }
 
+        if (!command.AllowCrossClinicAccess && command.RequesterClinicId.HasValue && patient.User.ClinicId != command.RequesterClinicId.Value)
+        {
+            throw new ForbiddenAccessException("No tenes permisos para modificar este paciente.");
+        }
+
         patient.BirthDate = command.DateOfBirth;
         patient.HealthInsurance = command.HealthInsurance;
         patient.Points = command.Points;
         patient.Level = command.PatientLevel.ToString();
 
-        await _repositoryPatientCommand.UpdatePatientAsync(patient);
+        _repositoryPatientCommand.UpdatePatient(patient);
         await _repositoryPatientCommand.SavePatientAsync();
 
         return new PatientUpdatedResponse

@@ -36,7 +36,7 @@ public class UpdateSpecialityPriceByIdCommandHandler: IUpdateSpecialityPriceById
 
         speciality.Price = command.Price;
 
-        await _repositorySpecialityCommand.Update(speciality);
+        _repositorySpecialityCommand.Update(speciality);
         await _repositorySpecialityCommand.Save();
 
         return new SpecialityResponse

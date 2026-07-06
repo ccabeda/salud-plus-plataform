@@ -1,21 +1,12 @@
-﻿using Domain.Enums;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Domain.Enums;
 
-namespace Application.DTOs
+namespace Application.DTOs;
+
+public class MedicineResponseDto
 {
-    public class MedicineResponseDto
-    {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-
-        public decimal Concentration { get; set; }
-
-        public MedicineUnit Unit { get; set; }
-        public string Description { get; set; } = string.Empty;
-
-    }
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public decimal Concentration { get; set; }
+    public MedicineUnit Unit { get; set; }
+    public string Description { get; set; } = string.Empty;
 }

@@ -1,8 +1,8 @@
-﻿using Application.DTOs;
-using Application.UseCases._Appointment.Handlers;
-using Application.UseCases._Appointment.Queries;
+using Application.DTOs;
+using Application.UseCases.Appointments.Handlers;
+using Application.UseCases.Appointments.Queries;
 using Domain.Entities;
-using Domain.Enum;
+using Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;

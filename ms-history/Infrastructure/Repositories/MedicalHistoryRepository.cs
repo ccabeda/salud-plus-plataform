@@ -1,126 +1,158 @@
 using Application.Interfaces.Repositories;
 using Domain.Entities;
 using Infrastructure.Persistence;
-
-using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 
-namespace Infrastructure.Repositories
+namespace Infrastructure.Repositories;
+
+public class MedicalHistoryRepository : IMedicalHistoryRepository
 {
-    public class MedicalHistoryRepository : IMedicalHistoryRepository
+    private readonly AppDbContext _context;
+
+    public MedicalHistoryRepository(AppDbContext context)
     {
-        private readonly AppDbContext _context;
+        _context = context;
+    }
 
-        public MedicalHistoryRepository(AppDbContext context)
+    public async Task AddAsync(MedicalHistory history)
+    {
+        await _context.MedicalHistories.AddAsync(history);
+    }
+
+    public async Task<MedicalHistory?> GetByIdAsync(int id)
+    {
+        return await _context.MedicalHistories.FindAsync(id);
+    }
+
+    public async Task<IEnumerable<MedicalHistory>> GetByPatientIdAsync(int patientId)
+    {
+        return await _context.MedicalHistories
+            .AsNoTracking()
+            .Where(history => history.PatientId == patientId)
+            .ToListAsync();
+    }
+
+    public async Task<(IEnumerable<MedicalHistory> Items, int TotalCount)> GetPagedByPatientIdAsync(
+        int patientId,
+        int pageNumber,
+        int pageSize)
+    {
+        var query = _context.MedicalHistories
+            .AsNoTracking()
+            .Where(history => history.PatientId == patientId);
+
+        var totalCount = await query.CountAsync();
+        var items = await query
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return (items, totalCount);
+    }
+
+    public async Task<MedicalHistory?> GetPendingExerciseByPatientIdAsync(int patientId)
+    {
+        return await _context.MedicalHistories
+            .Include(history => history.Exercise)
+            .ThenInclude(exercise => exercise!.Content)
+            .Where(history =>
+                history.PatientId == patientId &&
+                !history.Complete &&
+                !history.Failed &&
+                history.ExerciseId != null)
+            .OrderBy(history => history.EndAt)
+            .ThenBy(history => history.CreatedAt)
+            .FirstOrDefaultAsync();
+    }
+
+    public async Task<MedicalHistory?> GetPendingExerciseByPatientAndProfessionalAsync(int patientId, int professionalId)
+    {
+        return await _context.MedicalHistories
+            .Where(history =>
+                history.PatientId == patientId &&
+                history.ProfessionalId == professionalId &&
+                !history.Complete &&
+                !history.Failed)
+            .OrderBy(history => history.EndAt)
+            .ThenBy(history => history.CreatedAt)
+            .FirstOrDefaultAsync();
+    }
+
+    public async Task<int> GetAbandonmentCountByMonthAsync(int year, int month)
+    {
+        var startDate = new DateTime(year, month, 1);
+        var endDate = startDate.AddMonths(1);
+
+        return await _context.MedicalHistories
+            .AsNoTracking()
+            .Where(history =>
+                history.Failed &&
+                history.EndAt >= startDate &&
+                history.EndAt < endDate)
+            .Select(history => history.PatientId)
+            .Distinct()
+            .CountAsync();
+    }
+
+    public async Task<(IEnumerable<MedicalHistory> Items, int TotalCount)> GetCompletedExercisesByPatientIdAsync(
+        int patientId,
+        int? professionalId,
+        int pageNumber,
+        int pageSize)
+    {
+        var query = _context.MedicalHistories
+            .AsNoTracking()
+            .Include(history => history.Exercise)
+            .Where(history =>
+                history.PatientId == patientId &&
+                history.Complete &&
+                history.ExerciseId != null);
+
+        if (professionalId.HasValue)
         {
-            _context = context;
+            query = query.Where(history => history.ProfessionalId == professionalId.Value);
         }
 
-        public async Task AddAsync(MedicalHistory history)
-        {
-            await _context.MedicalHistories.AddAsync(history);
-        }
+        var totalCount = await query.CountAsync();
 
-        public async Task<MedicalHistory?> GetByIdAsync(int id)
-        {
-            return await _context.MedicalHistories.FindAsync(id);
-        }
+        var items = await query
+            .OrderByDescending(history => history.EndAt)
+            .ThenByDescending(history => history.CreatedAt)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
 
-        public async Task<IEnumerable<MedicalHistory>> GetByPatientIdAsync(int patientId)
-        {
-            return await _context.MedicalHistories.Where(h => h.PatientId == patientId).ToListAsync();
-        }
+        return (items, totalCount);
+    }
 
-        public async Task<(IEnumerable<MedicalHistory> Items, int TotalCount)> GetPagedByPatientIdAsync(int patientId, int pageNumber, int pageSize)
-        {
-            var query = _context.MedicalHistories.Where(h => h.PatientId == patientId);
-            
-            var totalCount = await query.CountAsync();
-            var items = await query
-                .Skip((pageNumber - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync();
-                
-            return (items, totalCount);
-        }
+    public async Task<IEnumerable<MedicalHistory>> GetAllAsync()
+    {
+        return await _context.MedicalHistories
+            .AsNoTracking()
+            .ToListAsync();
+    }
 
-        public async Task<int> GetAbandonmentCountByMonthAsync(int year, int month)
-        {
-            var startDate = new DateTime(year, month, 1);
-            var endDate = startDate.AddMonths(1);
+    public async Task<(IEnumerable<MedicalHistory> Items, int TotalCount)> GetPagedAsync(int pageNumber, int pageSize)
+    {
+        var query = _context.MedicalHistories.AsNoTracking();
+        var totalCount = await query.CountAsync();
+        var items = await query
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
 
-            return await _context.MedicalHistories
-                .AsNoTracking()
-                .Where(h =>
-                    h.Failed &&
-                    h.EndAt >= startDate &&
-                    h.EndAt < endDate)
-                .Select(h => h.PatientId)
-                .Distinct()
-                .CountAsync();
-        }
+        return (items, totalCount);
+    }
 
-        public async Task<(IEnumerable<MedicalHistory> Items, int TotalCount)> GetCompletedExercisesByPatientIdAsync(
-                        int patientId,
-                        int? professionalId,
-                        int pageNumber,
-                        int pageSize)
-        {
-            var query = _context.MedicalHistories
-                .Include(h => h.Exercise)
-                .Where(h =>
-                    h.PatientId == patientId &&
-                    h.Complete &&
-                    h.ExerciseId != null);
+    public Task UpdateAsync(MedicalHistory history)
+    {
+        _context.MedicalHistories.Update(history);
+        return Task.CompletedTask;
+    }
 
-            if (professionalId.HasValue)
-                query = query.Where(h => h.ProfessionalId == professionalId.Value);
-
-            var totalCount = await query.CountAsync();
-
-            var items = await query
-                .OrderByDescending(h => h.EndAt)
-                .ThenByDescending(h => h.CreatedAt)
-                .Skip((pageNumber - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync();
-
-            return (items, totalCount);
-        }
-
-        public async Task<IEnumerable<MedicalHistory>> GetAllAsync()
-        {
-            return await _context.MedicalHistories.ToListAsync();
-        }
-
-        public async Task<(IEnumerable<MedicalHistory> Items, int TotalCount)> GetPagedAsync(int pageNumber, int pageSize)
-        {
-            var totalCount = await _context.MedicalHistories.CountAsync();
-            var items = await _context.MedicalHistories
-                .Skip((pageNumber - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync();
-                
-            return (items, totalCount);
-        }
-
-        public async Task UpdateAsync(MedicalHistory history)
-        {
-            _context.MedicalHistories.Update(history);
-            await Task.CompletedTask;
-        }
-
-        public async Task DeleteAsync(MedicalHistory history)
-        {
-            _context.MedicalHistories.Remove(history);
-            await Task.CompletedTask;
-        }
-
-
+    public Task DeleteAsync(MedicalHistory history)
+    {
+        _context.MedicalHistories.Remove(history);
+        return Task.CompletedTask;
     }
 }

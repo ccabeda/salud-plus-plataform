@@ -5,6 +5,7 @@ using Application.UseCases.Patients.Queries;
 using Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MS_User.Extensions;
 
 namespace MS_User.Controllers;
 
@@ -43,7 +44,18 @@ public class PatientsController : ControllerBase
     [Authorize(Roles = $"{UserRoles.Admin},{UserRoles.Secretary},{UserRoles.Professional},{UserRoles.ClinicService},{UserRoles.ClinicWorker}")]
     public async Task<IActionResult> GetPatientById([FromRoute] int id)
     {
-        var result = await _getPatientByIdQueryHandler.Handle(new GetPatientByIdQuery { Id = id });
+        if (!TryBuildClinicAccessContext(out var requesterClinicId, out var allowCrossClinicAccess, out var errorResult))
+        {
+            return errorResult;
+        }
+
+        var result = await _getPatientByIdQueryHandler.Handle(new GetPatientByIdQuery
+        {
+            Id = id,
+            RequesterClinicId = requesterClinicId,
+            AllowCrossClinicAccess = allowCrossClinicAccess
+        });
+
         return Ok(result);
     }
 
@@ -56,9 +68,16 @@ public class PatientsController : ControllerBase
     [Authorize(Roles = $"{UserRoles.Admin},{UserRoles.Secretary}")]
     public async Task<IActionResult> UpdatePatient([FromRoute] int id, [FromBody] UpdatePatientRequest request)
     {
+        if (!TryBuildClinicAccessContext(out var requesterClinicId, out var allowCrossClinicAccess, out var errorResult))
+        {
+            return errorResult;
+        }
+
         var result = await _updatePatientHandler.Handle(new UpdatePatientCommand
         {
             Id = id,
+            RequesterClinicId = requesterClinicId,
+            AllowCrossClinicAccess = allowCrossClinicAccess,
             DateOfBirth = request.BirthDate,
             HealthInsurance = request.HealthInsurance,
             Points = request.Points,
@@ -106,10 +125,17 @@ public class PatientsController : ControllerBase
     [Authorize(Roles = $"{UserRoles.Admin},{UserRoles.Secretary},{UserRoles.Professional},{UserRoles.ClinicWorker}")]
     public async Task<IActionResult> GetPatientsByIds([FromBody] List<int> patientIds)
     {
+        if (!TryBuildClinicAccessContext(out var requesterClinicId, out var allowCrossClinicAccess, out var errorResult))
+        {
+            return errorResult;
+        }
+
         var result = await _getPatientsDetailsByIdsQueryHandler.Handle(
             new GetPatientsDetailsByIdsQuery
             {
-                PatientIds = patientIds
+                PatientIds = patientIds,
+                RequesterClinicId = requesterClinicId,
+                AllowCrossClinicAccess = allowCrossClinicAccess
             });
 
         return Ok(result);
@@ -133,5 +159,27 @@ public class PatientsController : ControllerBase
             });
 
         return Ok(result);
+    }
+
+    private bool TryBuildClinicAccessContext(out int? requesterClinicId, out bool allowCrossClinicAccess, out IActionResult errorResult)
+    {
+        allowCrossClinicAccess = User.IsInternalService();
+        requesterClinicId = null;
+        errorResult = Ok();
+
+        if (allowCrossClinicAccess)
+        {
+            return true;
+        }
+
+        var clinicId = User.GetClinicIdOrDefault();
+        if (clinicId == -1)
+        {
+            errorResult = Unauthorized(new { message = "No se pudo identificar la clínica del usuario autenticado." });
+            return false;
+        }
+
+        requesterClinicId = clinicId;
+        return true;
     }
 }

@@ -1,32 +1,23 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Application.Interfaces;
 
-namespace Application.UseCases.ClinicsMedicines.Handlers
+namespace Application.UseCases.ClinicsMedicines.Handlers;
+
+public class DeleteExpiredMedicinesHandler : IDeleteExpiredMedicinesHandler
 {
-    public class DeleteExpiredMedicinesHandler : IDeleteExpiredMedicinesHandler
+    private readonly IClinicMedicineRepository _repository;
+
+    public DeleteExpiredMedicinesHandler(IClinicMedicineRepository repository)
     {
+        _repository = repository;
+    }
 
-        private readonly IClinicMedicineRepository _repository;
+    public async Task HandleAsync(int clinicId, CancellationToken ct)
+    {
+        var deleted = await _repository.DeleteExpiredMedicinesAsync(clinicId, ct);
 
-        public DeleteExpiredMedicinesHandler(IClinicMedicineRepository repository)
+        if (!deleted)
         {
-            _repository = repository;
+            throw new KeyNotFoundException("No se encontraron medicamentos vencidos para eliminar.");
         }
-
-        public async Task<bool> DeleteExpiredMedHandleAsync(int clinicId, CancellationToken ct)
-        {
-            
-           return await _repository.DeleteExpiredMedicinesAsync(clinicId, ct);
-        }
-
-
-
-
-
-
     }
 }

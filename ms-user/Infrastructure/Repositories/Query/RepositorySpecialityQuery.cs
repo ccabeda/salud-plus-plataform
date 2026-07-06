@@ -17,7 +17,9 @@ public class RepositorySpecialityQuery : IRepositorySpecialityQuery
 
     public async Task<bool> Exists(int id)
     {
-        return await _context.Specialities.AnyAsync(speciality => speciality.Id == id);
+        return await _context.Specialities
+            .AsNoTracking()
+            .AnyAsync(speciality => speciality.Id == id);
     }
 
     public async Task<Speciality?> GetById(int id)
@@ -28,12 +30,16 @@ public class RepositorySpecialityQuery : IRepositorySpecialityQuery
 
     public async Task<bool> HasProfessionals(int id)
     {
-        return await _context.Professionals.AnyAsync(professional => professional.SpecialityId == id);
+        return await _context.Professionals
+            .AsNoTracking()
+            .AnyAsync(professional => professional.SpecialityId == id);
     }
 
     public async Task<PagedResultResponse<SpecialityResponse>> GetSpecialities(string? name, string? description, int? disciplineId, int page, int pageSize)
     {
-        var query = _context.Specialities.AsQueryable();
+        var query = _context.Specialities
+            .AsNoTracking()
+            .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(name))
         {

@@ -22,6 +22,11 @@ public class UpdateCurrentUserHandler : IUpdateCurrentUserHandler
 
     public async Task<UserDetailResponse> Handle(UpdateCurrentUserCommand command)
     {
+        if (string.IsNullOrWhiteSpace(command.Name) || string.IsNullOrWhiteSpace(command.Surname))
+        {
+            throw new InvalidOperationException("Nombre y apellido son obligatorios.");
+        }
+
         var user = await _userManager.FindByIdAsync(command.Id.ToString());
         if (user is null)
         {

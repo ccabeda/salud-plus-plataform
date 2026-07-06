@@ -39,7 +39,9 @@ public class RepositoryPatientQuery : IRepositoryPatientQuery
 
     public async Task<Patient?> GetEntityById(int id)
     {
-        return await _context.Patients.FirstOrDefaultAsync(patient => patient.Id == id);
+        return await _context.Patients
+            .Include(patient => patient.User)
+            .FirstOrDefaultAsync(patient => patient.Id == id);
     }
 
     public async Task<Patient?> GetEntityByUserId(int userId)

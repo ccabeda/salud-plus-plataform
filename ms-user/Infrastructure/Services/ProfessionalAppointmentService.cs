@@ -1,6 +1,7 @@
 using Application.Interfaces.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
+using System.Text.Json;
 
 namespace Infrastructure.Services;
 
@@ -32,16 +33,7 @@ public class ProfessionalAppointmentService : IProfessionalAppointmentService
         var requestUri = $"{_appointmentBaseUrl.TrimEnd('/')}/api/v1/clinics/{clinicId}/professionals/{professionalId}/appointments/exists";
         using var request = new HttpRequestMessage(HttpMethod.Get, requestUri);
 
-        var authorization = _httpContextAccessor.HttpContext?
-            .Request
-            .Headers
-            .Authorization
-            .ToString();
-
-        if (!string.IsNullOrWhiteSpace(authorization))
-        {
-            request.Headers.TryAddWithoutValidation("Authorization", authorization);
-        }
+        request.ForwardAuthorizationHeader(_httpContextAccessor);
 
         var response = await _httpClient.SendAsync(request);
         if (!response.IsSuccessStatusCode)
@@ -50,8 +42,7 @@ public class ProfessionalAppointmentService : IProfessionalAppointmentService
             throw new InvalidOperationException($"No se pudo validar si el profesional tiene turnos activos. {message}");
         }
 
-        var content = await response.Content.ReadAsStringAsync();
-        return AppointmentExists(content);
+        return await ReadExistsResponse(response);
     }
 
     public async Task<bool> PatientHasActiveAppointments(int patientId)
@@ -65,16 +56,7 @@ public class ProfessionalAppointmentService : IProfessionalAppointmentService
         var requestUri = $"{_appointmentBaseUrl.TrimEnd('/')}/api/v1/clinics/{clinicId}/patients/{patientId}/appointments/exists";
         using var request = new HttpRequestMessage(HttpMethod.Get, requestUri);
 
-        var authorization = _httpContextAccessor.HttpContext?
-            .Request
-            .Headers
-            .Authorization
-            .ToString();
-
-        if (!string.IsNullOrWhiteSpace(authorization))
-        {
-            request.Headers.TryAddWithoutValidation("Authorization", authorization);
-        }
+        request.ForwardAuthorizationHeader(_httpContextAccessor);
 
         var response = await _httpClient.SendAsync(request);
         if (!response.IsSuccessStatusCode)
@@ -83,8 +65,7 @@ public class ProfessionalAppointmentService : IProfessionalAppointmentService
             throw new InvalidOperationException($"No se pudo validar si el paciente tiene turnos activos. {message}");
         }
 
-        var content = await response.Content.ReadAsStringAsync();
-        return AppointmentExists(content);
+        return await ReadExistsResponse(response);
     }
 
     private int GetClinicIdFromToken()
@@ -94,13 +75,36 @@ public class ProfessionalAppointmentService : IProfessionalAppointmentService
             .FindFirst("clinicId")?.Value;
 
         if (int.TryParse(clinicIdClaim, out var clinicId))
+        {
             return clinicId;
+        }
 
-        return 1;
+        throw new InvalidOperationException("No se pudo identificar la clínica del usuario autenticado.");
     }
 
-    private static bool AppointmentExists(string content)
+    private static async Task<bool> ReadExistsResponse(HttpResponseMessage response)
     {
-        return content.Contains("true", StringComparison.OrdinalIgnoreCase);
+        var content = await response.Content.ReadAsStringAsync();
+
+        if (bool.TryParse(content, out var directBoolean))
+        {
+            return directBoolean;
+        }
+
+        using var document = JsonDocument.Parse(content);
+        var root = document.RootElement;
+
+        if (root.ValueKind is JsonValueKind.True or JsonValueKind.False)
+        {
+            return root.GetBoolean();
+        }
+
+        if (root.TryGetProperty("exists", out var existsProperty) &&
+            existsProperty.ValueKind is JsonValueKind.True or JsonValueKind.False)
+        {
+            return existsProperty.GetBoolean();
+        }
+
+        throw new InvalidOperationException("La respuesta del microservicio de turnos no tiene el formato esperado.");
     }
 }

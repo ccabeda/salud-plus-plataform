@@ -1,101 +1,52 @@
-# Salud+
+# Salud+ Platform
 
-Plataforma de gestion clinica desarrollada como proyecto academico con arquitectura de microservicios y frontend web.
+Plataforma de gestion clinica construida con frontend web y microservicios .NET. El sistema cubre el flujo operativo de una clinica: afiliacion, usuarios, turnos, agendas, sesiones, historia medica, pagos, inventario, auditoria y ejercicios de seguimiento para pacientes.
 
-## Resumen
-
-Salud+ centraliza la gestion operativa de una clinica: usuarios, pacientes, profesionales, turnos, agendas, sesiones medicas, historia clinica, pagos, inventario, auditoria y ejercicios de seguimiento para pacientes.
-
-El proyecto fue migrado a este monorepo para facilitar su mantenimiento individual y su presentacion como portfolio tecnico.
+El proyecto nacio como trabajo academico en equipo y fue migrado a este monorepo para facilitar mantenimiento, demostracion local y evolucion tecnica.
 
 ## Arquitectura
 
 ```text
 salud-plus-plataform/
-  frontend/         Aplicacion web React
+  frontend/         Aplicacion web React + Vite
   ms-user/          Identidad, usuarios, roles, pacientes y profesionales
   ms-clinic/        Clinicas, inventario, medicamentos, pagos y reportes
-  ms-appointment/   Turnos, agendas, asistencia, sesiones y metricas clinicas
+  ms-appointment/   Turnos, agendas, asistencia, sesiones y metricas
   ms-history/       Historia medica, auditorias y ejercicios gamificados
 ```
 
-## Microservicios
+## Servicios
 
-### MS-User
+| Proyecto | Puerto local | Documentacion |
+|---|---:|---|
+| Frontend | `http://localhost:5173` | [frontend/README.md](frontend/README.md) |
+| MS-Clinic | `https://localhost:7001/swagger` | [ms-clinic/README.md](ms-clinic/README.md) |
+| MS-User | `https://localhost:7002/swagger` | [ms-user/README.md](ms-user/README.md) |
+| MS-Appointment | `https://localhost:7003/swagger` | [ms-appointment/README.md](ms-appointment/README.md) |
+| MS-History | `https://localhost:7004/swagger` | [ms-history/README.md](ms-history/README.md) |
 
-Servicio centralizado de identidad y datos base.
+## Modelo de distribucion
 
-Responsabilidades principales:
+- `MS-User` y `MS-Clinic` son servicios centralizados. Mantienen informacion comun de identidad, roles, clinicas, inventario y pagos.
+- `MS-Appointment` y `MS-History` estan preparados para trabajar por clinica mediante `clinicId`, lo que permite llevarlos a un esquema descentralizado o por shard si el volumen crece.
 
-- Login con JWT
-- Gestion de roles y permisos
-- Usuarios administradores, secretarias, pacientes y profesionales
-- Datos de pacientes: puntos, nivel, seguro de salud
-- Datos de profesionales: especialidad, disciplina y clinica
-- Cuentas internas de servicio para comunicacion entre microservicios
+## Funcionalidades principales
 
-### MS-Clinic
+- Autenticacion JWT con roles: administrador, secretaria, profesional y paciente.
+- Separacion de datos por clinica.
+- Afiliacion de pacientes y alta desde secretaria, incluyendo escaneo de DNI.
+- Gestion de turnos con disponibilidad real del profesional.
+- Asistencia diaria por QR para pacientes.
+- Registro de sesiones clinicas por disciplina.
+- Metricas medicas, adjuntos y alertas de empeoramiento.
+- Historia medica del paciente y notas clinicas.
+- Ejercicios gamificados por disciplina.
+- Pagos de turnos, inventario y medicamentos.
+- Auditoria filtrable por accion, entidad, usuario y fecha.
+- Dashboard mensual administrativo y exportacion a Excel.
+- Cuentas internas de servicio para comunicacion entre microservicios.
 
-Servicio centralizado de gestion clinica administrativa.
-
-Responsabilidades principales:
-
-- Clinicas y sedes
-- Medicamentos
-- Inventario por clinica
-- Pagos de turnos
-- Ingresos mensuales
-- Reportes de stock, vencimientos y bajo inventario
-
-### MS-Appointment
-
-Servicio operativo de turnos y atencion.
-
-Responsabilidades principales:
-
-- Creacion y administracion de turnos
-- Agendas profesionales
-- Asistencia de pacientes
-- Bloqueos de horarios profesionales
-- Sesiones medicas por disciplina
-- Metricas clinicas
-- Alertas de empeoramiento
-- Estado de pago de turnos
-
-### MS-History
-
-Servicio de historia clinica, auditoria y ejercicios.
-
-Responsabilidades principales:
-
-- Historia medica del paciente
-- Notas clinicas
-- Auditorias del sistema
-- Ejercicios de gamificacion
-- Ejercicios completados por paciente
-- Asignacion automatica de ejercicios segun turnos y disciplina
-- Conteos mensuales de afiliaciones y abandonos
-
-## Frontend
-
-Aplicacion React para los distintos roles del sistema.
-
-Vistas principales:
-
-- Inicio publico y solicitud de afiliacion
-- Login con JWT
-- Dashboard de administracion
-- Dashboard de secretaria
-- Dashboard profesional
-- Dashboard paciente
-- Escaneo de DNI desde camara
-- Gestion de turnos
-- Pagos
-- Auditorias
-- Historia medica
-- Ejercicios de pacientes
-
-## Stack tecnico
+## Stack
 
 - React
 - Vite
@@ -106,30 +57,62 @@ Vistas principales:
 - Entity Framework Core
 - SQL Server
 - Swagger / OpenAPI
+- Background services
 - Arquitectura por capas
 - CQRS por casos de uso
-- Background jobs con `BackgroundService`
 
-## Funcionalidades destacadas
+## Ejecucion local
 
-- Autenticacion con JWT y roles
-- Separacion por clinica mediante `clinicId`
-- Microservicios centralizados y descentralizados
-- Gestion de turnos con disponibilidad real del profesional
-- Registro de sesiones clinicas por disciplina
-- Adjuntos en sesiones
-- Alertas de empeoramiento clinico
-- Escaneo de DNI con camara y PDF417
-- Auditoria filtrable por accion, entidad, usuario y fecha
-- Dashboard mensual administrativo
-- Exportacion de datos a Excel
-- Gamificacion con ejercicios por disciplina
-- Cuentas internas de servicio para comunicacion entre microservicios
+Requisitos:
 
-## Nota de configuracion
+- .NET 8 SDK
+- SQL Server
+- Node.js
+- pnpm
 
-Los archivos de configuracion locales (`appsettings.json`, `appsettings.Development.json`, `.env`) estan ignorados para evitar publicar cadenas de conexion, secretos JWT o credenciales. Para ejecutar el sistema localmente se deben crear esos archivos en cada microservicio con las connection strings y claves correspondientes.
+Frontend:
+
+```powershell
+cd frontend
+pnpm install
+pnpm run dev
+```
+
+Backends:
+
+```powershell
+dotnet run --project .\ms-clinic\Api\Api.csproj
+dotnet run --project .\ms-user\API\Api.csproj
+dotnet run --project .\ms-appointment\Api\Api.csproj
+dotnet run --project .\ms-history\Api\Api.csproj
+```
+
+## Validacion
+
+Frontend:
+
+```powershell
+cd frontend
+pnpm run lint
+pnpm run build
+pnpm run test
+```
+
+Backends:
+
+```powershell
+dotnet build .\ms-clinic\Api\Api.csproj
+dotnet build .\ms-user\API\Api.csproj
+dotnet build .\ms-appointment\Api\Api.csproj
+dotnet build .\ms-history\Api\Api.csproj
+```
+
+## Configuracion
+
+Los secretos no deben versionarse. Las connection strings, claves JWT, credenciales SMTP y usuarios internos de servicio deben configurarse mediante `dotnet user-secrets`, variables de entorno o archivos locales ignorados.
+
+Cada README interno describe las variables y dependencias principales de su servicio.
 
 ## Estado
 
-Proyecto academico finalizado y continuado como version individual para evolucion tecnica y portfolio.
+Proyecto academico finalizado y continuado como version individual para limpieza, documentacion, mejoras de arquitectura y portfolio tecnico.

@@ -3,6 +3,7 @@ using Application.Interfaces.IHandlers;
 using Application.Interfaces;
 using Application.Interfaces.IRepository.ICommand;
 using Application.Interfaces.IServices;
+using Application.Services;
 using Application.UseCases.Patients.Commands;
 using Domain.Constants;
 using Domain.Entities;
@@ -65,7 +66,7 @@ public class RegisterPatientCommandHandler : IRegisterPatientCommandHandler
                 BirthDate = command.BirthDate,
                 HealthInsurance = command.HealthInsurance,
                 Points = 0,
-                Level = "Bronze"
+                Level = PatientLevelService.ResolveLevelName(0)
             };
 
             await _repositoryPatientCommand.AddPatientAsync(patient);
@@ -80,7 +81,7 @@ public class RegisterPatientCommandHandler : IRegisterPatientCommandHandler
                 EntityId = user.Id.ToString(),
                 Details = $"{{\"clinicId\":{user.ClinicId},\"concurrencyStamp\":\"{user.ConcurrencyStamp}\"}}"
             };
-            await _auditlogService.createAuditLog(audit);
+            await _auditlogService.CreateAuditLog(audit);
         }
         catch
         {

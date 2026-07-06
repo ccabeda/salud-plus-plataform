@@ -4,7 +4,8 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>MS_User</RootNamespace>
+    <RootNamespace>MS_Clinic</RootNamespace>
+    <UserSecretsId>81ba01de-f3b4-4c12-b51d-1c168fb6f2d3</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

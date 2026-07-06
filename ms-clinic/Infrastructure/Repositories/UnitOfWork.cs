@@ -2,45 +2,53 @@ using Application.Interfaces;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore.Storage;
 
-namespace Infrastructure.Repositories
+namespace Infrastructure.Repositories;
+
+public class UnitOfWork : IUnitOfWork
 {
-    public class UnitOfWork : IUnitOfWork
+    private readonly AppDbContext _context;
+    private IDbContextTransaction? _transaction;
+
+    public UnitOfWork(AppDbContext context)
     {
-        private readonly AppDbContext _context;
-        private IDbContextTransaction? _transaction;
+        _context = context;
+    }
 
-        public UnitOfWork(AppDbContext context)
+    public async Task BeginTransactionAsync(CancellationToken ct = default)
+    {
+        if (_transaction is not null)
         {
-            _context = context;
+            throw new InvalidOperationException("Ya hay una transacción activa.");
         }
 
-        public async Task BeginTransactionAsync(CancellationToken ct = default)
+        _transaction = await _context.Database.BeginTransactionAsync(ct);
+    }
+
+    public async Task CommitTransactionAsync(CancellationToken ct = default)
+    {
+        if (_transaction is null)
         {
-            _transaction = await _context.Database.BeginTransactionAsync(ct);
+            return;
         }
 
-        public async Task CommitTransactionAsync(CancellationToken ct = default)
-        {
-            if (_transaction == null)
-            {
-                return;
-            }
+        await _transaction.CommitAsync(ct);
+        await DisposeTransactionAsync();
+    }
 
-            await _transaction.CommitAsync(ct);
-            await _transaction.DisposeAsync();
-            _transaction = null;
+    public async Task RollbackTransactionAsync(CancellationToken ct = default)
+    {
+        if (_transaction is null)
+        {
+            return;
         }
 
-        public async Task RollbackTransactionAsync(CancellationToken ct = default)
-        {
-            if (_transaction == null)
-            {
-                return;
-            }
+        await _transaction.RollbackAsync(ct);
+        await DisposeTransactionAsync();
+    }
 
-            await _transaction.RollbackAsync(ct);
-            await _transaction.DisposeAsync();
-            _transaction = null;
-        }
+    private async Task DisposeTransactionAsync()
+    {
+        await _transaction!.DisposeAsync();
+        _transaction = null;
     }
 }

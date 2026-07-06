@@ -5,7 +5,7 @@ namespace Application.Interfaces.IRepository.ICommand;
 public interface IRepositoryPatientCommand
 {
     Task AddPatientAsync(Patient patient);
-    Task UpdatePatientAsync(Patient patient);
-    Task UpdatePatientsAsync(IEnumerable<Patient> patients);
+    void UpdatePatient(Patient patient);
+    void UpdatePatients(IEnumerable<Patient> patients);
     Task SavePatientAsync();
 }

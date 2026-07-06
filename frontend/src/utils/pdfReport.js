@@ -1,7 +1,3 @@
-import html2canvas from 'html2canvas';
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
-
 const disciplineNames = {
   Kinesiology: 'Kinesiologia',
   SpeechTherapy: 'Fonoaudiologia',
@@ -104,7 +100,7 @@ const getMetricColumns = (rows) => {
   return preferredKeys.filter(key => rows.some(row => row[key] !== undefined && row[key] !== null && row[key] !== ''));
 };
 
-const addMetricsTable = (doc, metricsHistory, chartData, startY = 78) => {
+const addMetricsTable = (doc, autoTable, metricsHistory, chartData, startY = 78) => {
   const rows = chartData.length > 0 ? chartData : metricsHistory;
 
   if (!Array.isArray(rows) || rows.length === 0) {
@@ -132,6 +128,7 @@ const addMetricsTable = (doc, metricsHistory, chartData, startY = 78) => {
 const addChartImage = async (doc, chartElement, startY) => {
   if (!chartElement) return false;
 
+  const { default: html2canvas } = await import('html2canvas');
   const canvas = await html2canvas(chartElement, {
     backgroundColor: '#ffffff',
     scale: 2,
@@ -145,7 +142,7 @@ const addChartImage = async (doc, chartElement, startY) => {
   return true;
 };
 
-const addMedicalHistories = (doc, medicalHistories) => {
+const addMedicalHistories = (doc, autoTable, medicalHistories) => {
   doc.addPage();
   doc.setTextColor(18, 48, 68);
   doc.setFontSize(14);
@@ -194,6 +191,11 @@ export async function generateClinicalReport({
   chartData = [],
   chartElement = null,
 }) {
+  const [{ jsPDF }, autoTableModule] = await Promise.all([
+    import('jspdf'),
+    import('jspdf-autotable'),
+  ]);
+  const autoTable = autoTableModule.default;
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
   addHeader(doc, patient, professional, discipline);
@@ -212,9 +214,9 @@ export async function generateClinicalReport({
   }
 
   if (!chartAdded) {
-    addMetricsTable(doc, metricsHistory, chartData, 82);
+    addMetricsTable(doc, autoTable, metricsHistory, chartData, 82);
   }
 
-  addMedicalHistories(doc, medicalHistories);
+  addMedicalHistories(doc, autoTable, medicalHistories);
   doc.save(getReportFilename(patient));
 }

@@ -1,6 +1,6 @@
-﻿using Application.DTOs;
+using Application.DTOs;
 using Application.Interfaces.IService;
-using Application.UseCases._AuditLogs.Commands;
+using Application.UseCases.AuditLogs.Commands;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using System;
@@ -19,6 +19,7 @@ namespace Infrastructure.Services
         private readonly HttpClient _httpClient;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly string? _userBaseUrl;
+        private readonly int _clinicId;
 
         public MicroserviceHistory(
             HttpClient httpClient,
@@ -28,6 +29,7 @@ namespace Infrastructure.Services
             _httpClient = httpClient;
             _httpContextAccessor = httpContextAccessor;
             _userBaseUrl = configuration["ExternalServices:HistoryBaseUrl"];
+            _clinicId = configuration.GetValue("InternalServicesAuth:ClinicId", 1);
         }
 
         public async Task CreateOneAuditLogAsync(CreateAuditLogCommand auditlog, string? tokenInMemory = null)
@@ -38,7 +40,7 @@ namespace Infrastructure.Services
             }
 
             var baseUrl = _userBaseUrl.TrimEnd('/');
-            var requestUri = $"{baseUrl}/api/v1/clinics/1/audit-logs";
+            var requestUri = $"{baseUrl}/api/v1/clinics/{_clinicId}/audit-logs";
 
             using var request = new HttpRequestMessage(HttpMethod.Post, requestUri)
             {
@@ -82,7 +84,7 @@ namespace Infrastructure.Services
             }
 
             var baseUrl = _userBaseUrl.TrimEnd('/');
-            var requestUri = $"{baseUrl}/api/v1/clinics/1/audit-logs/bulk";
+            var requestUri = $"{baseUrl}/api/v1/clinics/{_clinicId}/audit-logs/bulk";
 
             using var request = new HttpRequestMessage(HttpMethod.Post, requestUri)
             {

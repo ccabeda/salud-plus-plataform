@@ -1,63 +1,53 @@
-﻿using Application.Interfaces;
+using Application.Interfaces;
 using MailKit.Net.Smtp;
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using MimeKit;
-using System.Threading.Tasks;
 
-namespace Infrastructure.Services.Email
+namespace Infrastructure.Services.Email;
+
+public class EmailService : IEmailService
 {
-    public class EmailService : IEmailService
+    private readonly EmailSettings _settings;
+
+    public EmailService(IOptions<EmailSettings> settings)
     {
-        private readonly IConfiguration _configuration;
+        _settings = settings.Value;
+    }
 
-        public EmailService(IConfiguration configuration)
+    public async Task SendEmailAsync(
+        string to,
+        string subject,
+        string body,
+        string attachmentName,
+        byte[] attachmentData)
+    {
+        if (string.IsNullOrWhiteSpace(_settings.Email) || string.IsNullOrWhiteSpace(_settings.Password))
         {
-            _configuration = configuration;
+            throw new InvalidOperationException("EmailSettings:Email y EmailSettings:Password deben estar configurados.");
         }
 
-        public async Task SendEmailAsync(
-            string to,
-            string subject,
-            string body,
-            string attachmentName,
-            byte[] attachmentData)
+        var email = new MimeMessage();
+        email.From.Add(MailboxAddress.Parse(_settings.Email));
+        email.To.Add(MailboxAddress.Parse(to));
+        email.Subject = subject;
+
+        var builder = new BodyBuilder
         {
-            var email = new MimeMessage();
+            TextBody = body
+        };
 
-            email.From.Add(
-                MailboxAddress.Parse(
-                    _configuration["EmailSettings:Email"]!));
+        builder.Attachments.Add(attachmentName, attachmentData);
+        email.Body = builder.ToMessageBody();
 
-            email.To.Add(
-                MailboxAddress.Parse(to));
+        using var smtp = new SmtpClient();
 
-            email.Subject = subject;
+        await smtp.ConnectAsync(
+            _settings.SmtpHost,
+            _settings.SmtpPort,
+            MailKit.Security.SecureSocketOptions.StartTls);
 
-            var builder = new BodyBuilder
-            {
-                TextBody = body
-            };
-
-            builder.Attachments.Add(
-                attachmentName,
-                attachmentData);
-
-            email.Body = builder.ToMessageBody();
-
-            using var smtp = new SmtpClient();
-
-            await smtp.ConnectAsync(
-                "smtp.gmail.com",
-                587,
-                MailKit.Security.SecureSocketOptions.StartTls);
-
-            await smtp.AuthenticateAsync(
-                _configuration["EmailSettings:Email"]!,
-                _configuration["EmailSettings:Password"]!);
-
-            await smtp.SendAsync(email);
-
-            await smtp.DisconnectAsync(true);
-        }
+        await smtp.AuthenticateAsync(_settings.Email, _settings.Password);
+        await smtp.SendAsync(email);
+        await smtp.DisconnectAsync(true);
     }
 }

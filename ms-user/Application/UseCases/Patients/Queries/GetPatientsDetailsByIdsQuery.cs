@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+namespace Application.UseCases.Patients.Queries;
 
-namespace Application.UseCases.Patients.Queries
+public class GetPatientsDetailsByIdsQuery
 {
-    public class GetPatientsDetailsByIdsQuery
-    {
-        public List<int> PatientIds { get; set; } = new();
-    }
+    public List<int> PatientIds { get; set; } = [];
+    public int? RequesterClinicId { get; set; }
+    public bool AllowCrossClinicAccess { get; set; }
 }

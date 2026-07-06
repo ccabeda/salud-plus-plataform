@@ -1,7 +1,7 @@
-using Application.Interfaces.Handlers._AuditLogs;
-using Application.UseCases._AuditLogs.Commands;
-using Application.UseCases._AuditLogs.Queries;
-using Application.UseCases._MedicalHistories.Queries;
+using Application.Interfaces.Handlers.AuditLogs;
+using Application.UseCases.AuditLogs.Commands;
+using Application.UseCases.AuditLogs.Queries;
+using Application.UseCases.MedicalHistories.Queries;
 using Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers
 {
     [ApiController]
-    [Route("api/v1/clinics/1")]
+    [Route("api/v1/clinics/{clinicId:int}")]
     [Authorize(Roles = "Admin,Secretary,Professional,ClinicService,ClinicWorker")]
     public class AuditLogsController : ControllerBase
     {
@@ -44,10 +44,10 @@ namespace Api.Controllers
         [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        public async Task<IActionResult> Create([FromBody] CreateAuditLogCommand command)
+        public async Task<IActionResult> Create([FromRoute] int clinicId, [FromBody] CreateAuditLogCommand command)
         {
             var id = await _createHandler.HandleAsync(command);
-            return CreatedAtAction(nameof(GetById), new { id = id }, id);
+            return CreatedAtAction(nameof(GetById), new { clinicId, id }, id);
         }
 
         [HttpPost("audit-logs/bulk")]
@@ -87,12 +87,7 @@ namespace Api.Controllers
         public async Task<IActionResult> GetById(Guid id)
         {
             var query = new GetAuditLogByIdQuery { Id = id };
-            var result = await _getByIdHandler.HandleAsync(query);
-
-            if (result == null)
-                return NotFound(new { Message = $"No se encontró el log de auditoría con ID {id}." });
-
-            return Ok(result);
+            return Ok(await _getByIdHandler.HandleAsync(query));
         }
 
         [HttpGet("patients/{patientId:int}/audit-logs")]
@@ -109,14 +104,11 @@ namespace Api.Controllers
         [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        public async Task<IActionResult> GetMonthlyPatientAffiliations([FromQuery] int year, [FromQuery] int month)
+        public async Task<IActionResult> GetMonthlyPatientAffiliations([FromRoute] int clinicId, [FromQuery] int year, [FromQuery] int month)
         {
-            if (year <= 0 || month < 1 || month > 12)
-                return BadRequest(new { Message = "Año o mes inválido." });
-
             var query = new GetMonthlyPatientAffiliationsCountQuery
             {
-                ClinicId = 1,
+                ClinicId = clinicId,
                 Year = year,
                 Month = month
             };

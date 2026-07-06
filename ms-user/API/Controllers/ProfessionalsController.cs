@@ -7,7 +7,7 @@ using Domain.Constants;
 using Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
+using MS_User.Extensions;
 
 namespace MS_User.Controllers;
 
@@ -97,19 +97,17 @@ public class ProfessionalsController : ControllerBase
     [Authorize(Roles = $"{UserRoles.Admin},{UserRoles.Secretary},{UserRoles.Professional},{UserRoles.ClinicService},{UserRoles.ClinicWorker}")]
     public async Task<IActionResult> GetProfessionalById([FromRoute] int id)
     {
-        var result = await _getProfessionalByIdQueryHandler.Handle(new GetProfessionalByIdQuery { Id = id });
-        var clinicId = GetClinicId();
-
-        if (clinicId == -1)
+        if (!TryBuildClinicAccessContext(out var requesterClinicId, out var allowCrossClinicAccess, out var errorResult))
         {
-            return Unauthorized(new { message = "No se pudo identificar la clínica del usuario autenticado." });
+            return errorResult;
         }
 
-        var role = User.FindFirstValue(ClaimTypes.Role);
-        if (role != UserRoles.ClinicService && result.ClinicId != clinicId)
+        var result = await _getProfessionalByIdQueryHandler.Handle(new GetProfessionalByIdQuery
         {
-            return Forbid();
-        }
+            Id = id,
+            RequesterClinicId = requesterClinicId,
+            AllowCrossClinicAccess = allowCrossClinicAccess
+        });
 
         return Ok(result);
     }
@@ -122,15 +120,24 @@ public class ProfessionalsController : ControllerBase
     [Authorize(Roles = $"{UserRoles.Admin},{UserRoles.Secretary},{UserRoles.Professional},{UserRoles.ClinicService},{UserRoles.ClinicWorker}")]
     public async Task<IActionResult> GetProfessionalSpecialityPriceById([FromRoute] int id)
     {
+        if (!TryBuildClinicAccessContext(out var requesterClinicId, out var allowCrossClinicAccess, out var errorResult))
+        {
+            return errorResult;
+        }
+
         var result = await _getProfessionalSpecialityPriceByIdQueryHandler
-                            .Handle(new GetProfessionalSpecialityPriceByIdQuery { Id = id});
+                            .Handle(new GetProfessionalSpecialityPriceByIdQuery
+                            {
+                                Id = id,
+                                RequesterClinicId = requesterClinicId,
+                                AllowCrossClinicAccess = allowCrossClinicAccess
+                            });
         return Ok(result);
     }
 
     private int GetClinicId()
     {
-        var clinicIdClaim = User.FindFirstValue("clinicId");
-        return int.TryParse(clinicIdClaim, out var clinicId) ? clinicId : -1;
+        return User.GetClinicIdOrDefault();
     }
 
     [HttpPost("ids")]
@@ -140,12 +147,41 @@ public class ProfessionalsController : ControllerBase
     [Authorize(Roles = $"{UserRoles.Admin},{UserRoles.Secretary},{UserRoles.Professional},{UserRoles.Patient},{UserRoles.ClinicService},{UserRoles.ClinicWorker}")]
     public async Task<IActionResult> GetProfessionalsByIds([FromBody] List<int> professionalIds)
     {
+        if (!TryBuildClinicAccessContext(out var requesterClinicId, out var allowCrossClinicAccess, out var errorResult))
+        {
+            return errorResult;
+        }
+
         var result = await _getProfessionalsDetailsByIdsQueryHandler.Handle(
             new GetProfessionalsDetailsByIdsQuery
             {
-                ProfessionalIds = professionalIds
+                ProfessionalIds = professionalIds,
+                RequesterClinicId = requesterClinicId,
+                AllowCrossClinicAccess = allowCrossClinicAccess
             });
 
         return Ok(result);
+    }
+
+    private bool TryBuildClinicAccessContext(out int? requesterClinicId, out bool allowCrossClinicAccess, out IActionResult errorResult)
+    {
+        allowCrossClinicAccess = User.IsInternalService();
+        requesterClinicId = null;
+        errorResult = Ok();
+
+        if (allowCrossClinicAccess)
+        {
+            return true;
+        }
+
+        var clinicId = GetClinicId();
+        if (clinicId == -1)
+        {
+            errorResult = Unauthorized(new { message = "No se pudo identificar la clínica del usuario autenticado." });
+            return false;
+        }
+
+        requesterClinicId = clinicId;
+        return true;
     }
 }

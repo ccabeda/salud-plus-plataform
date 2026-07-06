@@ -1,12 +1,8 @@
 using Application.DTOs;
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
 
-namespace Application.Interfaces
+namespace Application.Interfaces;
+
+public interface ISearchMedicinesFuzzyHandler
 {
-    public interface ISearchMedicinesFuzzyHandler
-    {
-        Task<IEnumerable<MedicineAutocompleteResponseDto>> HandleAsync(string query, CancellationToken ct = default);
-    }
+    Task<IEnumerable<MedicineAutocompleteResponseDto>> HandleAsync(string query, CancellationToken ct = default);
 }

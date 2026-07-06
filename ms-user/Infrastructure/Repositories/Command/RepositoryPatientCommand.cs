@@ -18,17 +18,9 @@ public class RepositoryPatientCommand : IRepositoryPatientCommand
         await _context.Patients.AddAsync(patient);
     }
 
-    public async Task UpdatePatientAsync(Patient patient)
-    {
-        _context.Patients.Update(patient);
-        await Task.CompletedTask;
-    }
+    public void UpdatePatient(Patient patient) => _context.Patients.Update(patient);
 
-    public async Task UpdatePatientsAsync(IEnumerable<Patient> patients)
-    {
-        _context.Patients.UpdateRange(patients);
-        await Task.CompletedTask;
-    }
+    public void UpdatePatients(IEnumerable<Patient> patients) => _context.Patients.UpdateRange(patients);
 
     public async Task SavePatientAsync()
     {

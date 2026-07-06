@@ -15,11 +15,7 @@ public class RepositorySpecialityCommand : IRepositorySpecialityCommand
 
     public async Task Create(Speciality speciality) => await _context.Specialities.AddAsync(speciality);
 
-    public async Task Update(Speciality speciality) //=> await _context.Specialities.Update(speciality);
-    {
-        _context.Specialities.Update(speciality);
-        await Task.CompletedTask;
-    }
+    public void Update(Speciality speciality) => _context.Specialities.Update(speciality);
 
     public void Delete(Speciality speciality) => _context.Specialities.Remove(speciality);
 

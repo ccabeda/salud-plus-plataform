@@ -1,6 +1,6 @@
-﻿
 
-using Domain.Enum;
+
+using Domain.Enums;
 
 namespace Application.DTOs
 {

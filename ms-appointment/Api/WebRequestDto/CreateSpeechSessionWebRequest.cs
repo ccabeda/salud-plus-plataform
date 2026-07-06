@@ -1,7 +1,7 @@
-﻿using Domain.Enum;
+using Domain.Enums;
 using System.ComponentModel.DataAnnotations;
 
-namespace MS_User.WebRequestDto
+namespace Api.WebRequestDto
 {
     public class CreateSpeechSessionWebRequest
     {
@@ -17,6 +17,6 @@ namespace MS_User.WebRequestDto
         public SpeechTherapyMetricEnums.Fluency Fluency { get; set; }
         public SpeechTherapyMetricEnums.VocalPitch VocalPitch { get; set; }
         public SpeechTherapyMetricEnums.SpeechRate SpeechRate { get; set; }
-        public SpeechTherapyMetricEnums.AuditoryComprehencion AuditoryComprehencion { get; set; }
+        public SpeechTherapyMetricEnums.AuditoryComprehension AuditoryComprehension { get; set; }
     }
 }

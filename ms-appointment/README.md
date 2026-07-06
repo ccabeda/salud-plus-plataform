@@ -1,79 +1,121 @@
 # MS-Appointment
-<img width="188" height="188" alt="image" src="https://github.com/user-attachments/assets/30a5b37d-9e8d-4ca9-9d9f-985ccd8bbc18" />
 
-Microservicio de gestion de turnos, agendas y sesiones clinicas del sistema Salud+.
+Microservicio de turnos, agendas, asistencia, sesiones clinicas y metricas del sistema Salud+.
+
+## Responsabilidad
+
+Este servicio administra:
+
+- Creacion, eliminacion y reprogramacion de turnos.
+- Agendas de profesionales.
+- Disponibilidad horaria.
+- Bloqueos de agenda profesional.
+- Asistencia de pacientes.
+- Estado de pago de turnos.
+- Sesiones clinicas por disciplina.
+- Metricas especificas de kinesiologia, fonoaudiologia, terapia ocupacional y psicologia.
+- Adjuntos de sesiones.
+- Alertas clinicas y mensajes automaticos.
+
+## Puerto local
+
+```text
+https://localhost:7003/swagger
+```
 
 ## Stack
 
-.NET 8 + EF Core + SQL Server + MediatR 12 + JWT Bearer + MailKit + EPPlus
+- .NET 8
+- ASP.NET Core
+- Entity Framework Core
+- SQL Server
+- JWT Bearer Authentication
+- MediatR
+- MailKit
+- EPPlus
+- Swagger / OpenAPI
 
-## Que maneja
+## Estructura
 
-- **Turnos**: Creacion, cancelacion, reprogramacion, turnos especiales fuera de agenda
-- **Asistencia**: Marcar asistencia del paciente, asistencia diaria masiva
-- **Pagos**: Detalle de pago por turno, marcado como pagado
-- **Agendas**: Configuracion de disponibilidad horaria por profesional
-- **Sesiones clinicas**: Registro de sesiones por disciplina (Kinesiologia, Fonoaudiologia, Terapia Ocupacional, Psicologia) con metricas especificas
-- **Archivos adjuntos**: Subida y consulta de archivos asociados a sesiones
-- **Notificaciones**: Background jobs para alertas de ausencia, mensajes motivacionales, recordatorios de turnos
-- **Metricas**: Conteo mensual de turnos, reportes por disciplina, evolucion del paciente
-
-## Estructura de carpetas
-
-```
-MS-Appointment/
-├── Api/                          # Presentacion
-│   ├── Controllers/              # Appointment, Agenda, Session
-│   ├── Middlewares/              # ExceptionMiddleware
-│   ├── WebRequestDto/            # DTOs de entrada para sesiones
-│   └── Program.cs
-├── Application/                  # Casos de uso (con MediatR para sesiones)
-│   ├── DTOs/                     # Request/Response objects
-│   ├── Interfaces/               # IHandler, IRepository (Command/Query), IService
-│   └── UseCases/
-│       ├── _Agenda/              # CRUD agendas
-│       ├── _Appointment/         # CRUD turnos, asistencia, pagos, reschedule
-│       ├── _Session/             # Sesiones 4 disciplinas + metricas
-│       └── _AuditLog/            # Logs de auditoria
-├── Domain/                       # Entidades
-│   ├── Entities/                 # Appointment, Agenda, Session, KinesiologyMetric,
-│   │                             # SpeechTherapyMetric, OccupationalTherapyMetric,
-│   │                             # PsychologyMetric, AttachedFile
-│   ├── Enum/                     # DisciplinesEnums, SessionEnums, metric enums
-│   └── Exceptions/               # BadRequest, Conflict, NotFound, Unauthorized
-└── Infrastructure/               # Persistencia y servicios
-    ├── BackgroundJobs/           # AbsenceAlert, MotivationalMessages, NotifyNextAppointments, CheckWorsening
-    ├── Persistence/              # DbContext, Configurations, Migrations
-    ├── Repositories/             # Commands + Queries + UnitOfWork
-    └── Services/                 # EmailService, WhatsAppService, MicroserviceUser, MicroserviceHistory
+```text
+ms-appointment/
+  Api/             Controllers, web requests, middleware, extensions y Program.cs
+  Application/     DTOs, interfaces, servicios y casos de uso
+  Domain/          Entidades, enums y excepciones
+  Infrastructure/  DbContext, repositorios, seeds, migraciones, jobs y servicios externos
 ```
 
 ## Endpoints principales
 
 Base: `/api/v1/clinics/{clinicId}`
 
-| Ruta | Descripcion |
+| Ruta | Uso |
 |---|---|
 | `POST /appointments` | Crear turno |
-| `PATCH /appointments/{id}/assistance` | Marcar asistencia |
 | `DELETE /appointments/{id}` | Eliminar turno |
-| `PATCH /appointments/{id}/reschedule` | Reprogramar |
-| `POST /appointments/special` | Turno especial |
-| `PATCH /appointments/day-assistance` | Asistencia del dia |
-| `GET /appointments/{id}/payment` | Detalle de pago |
-| `PATCH /appointments/{id}/mark-paid` | Marcar pagado |
-| `GET /appointments/monthly-count` | Conteo mensual |
-| `GET /patients/{patientId}/appointments` | Turnos del paciente |
-| `GET /professionals/{professionalId}/appointments/today` | Turnos del dia |
-| `POST /professionals/{professionalId}/agenda` | Crear agenda |
-| `GET /professionals/{professionalId}/agenda` | Agenda del profesional |
-| `POST /appointments/{id}/sessions/kinesiology` | Sesion de kinesiologia |
-| `POST /appointments/{id}/sessions/speech-therapy` | Sesion de fonoaudiologia |
-| `POST /appointments/{id}/sessions/occupational` | Sesion de TO |
-| `POST /appointments/{id}/sessions/psychology` | Sesion de psicologia |
+| `PATCH /appointments/{id}/reschedule` | Reprogramar turno |
+| `PATCH /appointments/{id}/assistance` | Marcar asistencia |
+| `PATCH /appointments/day-assistance` | Marcar asistencia diaria del paciente |
+| `GET /appointments/{id}/payment` | Obtener detalle de pago |
+| `PATCH /appointments/{id}/mark-paid` | Marcar turno como pagado |
+| `GET /appointments/monthly-count` | Conteo mensual de turnos y asistencias |
+| `GET /patients/{patientId}/appointments` | Turnos por paciente |
+| `GET /professionals/{professionalId}/appointments/today` | Agenda diaria del profesional |
+| `GET /professionals/{professionalId}/appointments/monthly` | Agenda mensual del profesional |
+| `POST /professionals/{professionalId}/agenda` | Crear agenda profesional |
+| `GET /professionals/{professionalId}/agenda` | Obtener agenda profesional |
+| `POST /professionals/{professionalId}/special-appointments` | Bloquear horario profesional |
+| `GET /professionals/{professionalId}/special-appointments` | Obtener bloqueos |
+| `POST /appointments/{id}/sessions/kinesiology` | Crear sesion de kinesiologia |
+| `POST /appointments/{id}/sessions/speech-therapy` | Crear sesion de fonoaudiologia |
+| `POST /appointments/{id}/sessions/occupational` | Crear sesion de terapia ocupacional |
+| `POST /appointments/{id}/sessions/psychology` | Crear sesion de psicologia |
 
-## Interaccion con otros microservicios
+## Integracion con otros servicios
 
-- **MS-User**: Consulta datos de pacientes y profesionales via service account
-- **MS-History**: Envia datos de sesiones al historial clinico
-- **MS-Clinic**: Consultada por PaymentController para obtener detalle de turnos
+- `MS-User`: consulta pacientes, profesionales, disciplinas y especialidades.
+- `MS-History`: registra informacion clinica y consulta historial cuando corresponde.
+- `MS-Clinic`: consulta turnos para pagos.
+- Frontend: consume turnos, agendas, asistencia, sesiones, bloqueos y metricas.
+
+## Background jobs
+
+El servicio contiene jobs para:
+
+- Alertas de ausencias.
+- Deteccion de empeoramiento.
+- Mensajes motivacionales.
+- Recordatorios de proximos turnos cuando estan habilitados por configuracion.
+
+## Configuracion
+
+Los valores sensibles deben ir en `dotnet user-secrets`, variables de entorno o archivos locales ignorados:
+
+- Connection string.
+- Clave JWT.
+- URLs de microservicios externos.
+- Credenciales de service accounts.
+- SMTP si se habilitan notificaciones.
+
+Ejemplo:
+
+```powershell
+cd ms-appointment\Api
+dotnet user-secrets init
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Database=SaludAppointment;Trusted_Connection=True;TrustServerCertificate=True"
+```
+
+## Comandos
+
+```powershell
+dotnet restore .\ms-appointment\MS-Appointment.slnx
+dotnet build .\ms-appointment\Api\Api.csproj
+dotnet run --project .\ms-appointment\Api\Api.csproj
+```
+
+## Notas tecnicas
+
+- El `clinicId` viaja en la ruta para permitir separacion por clinica.
+- Las validaciones de disponibilidad y solapamiento se resuelven en backend.
+- Las sesiones usan `multipart/form-data` cuando incluyen archivos adjuntos.
+- Los turnos pagados se excluyen de los flujos de pago pendientes.

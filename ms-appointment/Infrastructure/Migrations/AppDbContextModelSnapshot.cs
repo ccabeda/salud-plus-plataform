@@ -2100,7 +2100,7 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasDefaultValueSql("NEWSEQUENTIALID()");
 
-                    b.Property<string>("AuditoryComprehencion")
+                    b.Property<string>("AuditoryComprehension")
                         .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
@@ -2205,8 +2205,7 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.Appointment", b =>
                 {
-                    b.Navigation("Session")
-                        .IsRequired();
+                    b.Navigation("Session");
                 });
 
             modelBuilder.Entity("Domain.Entities.Session", b =>

@@ -21,7 +21,7 @@ namespace Application.UseCases.Users.Handlers
                 {
                      Id = s.Id,
                      ClinicId = s.ClinicId,
-                     Email = s.Email,
+                     Email = s.Email ?? string.Empty,
                      Name = s.Name,
                      Surname = s.Surname,
                      Role = UserRoles.Secretary,

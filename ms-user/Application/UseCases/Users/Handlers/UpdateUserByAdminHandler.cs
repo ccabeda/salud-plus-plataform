@@ -1,4 +1,5 @@
 using Application.DTOs;
+using Application.Interfaces;
 using Application.Interfaces.IHandlers;
 using Application.Interfaces.IRepository.ICommand;
 using Application.Interfaces.IRepository.IQuery;
@@ -14,15 +15,18 @@ public class UpdateUserByAdminHandler : IUpdateUserByAdminHandler
     private readonly UserManager<User> _userManager;
     private readonly IRepositoryProfessionalCommand _repositoryProfessionalCommand;
     private readonly IRepositorySpecialityQuery _repositorySpecialityQuery;
+    private readonly IUnitOfWork _unitOfWork;
 
     public UpdateUserByAdminHandler(
         UserManager<User> userManager,
         IRepositoryProfessionalCommand repositoryProfessionalCommand,
-        IRepositorySpecialityQuery repositorySpecialityQuery)
+        IRepositorySpecialityQuery repositorySpecialityQuery,
+        IUnitOfWork unitOfWork)
     {
         _userManager = userManager;
         _repositoryProfessionalCommand = repositoryProfessionalCommand;
         _repositorySpecialityQuery = repositorySpecialityQuery;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<UserUpdatedByAdminResponse> Handle(UpdateUserByAdminCommand command)
@@ -33,75 +37,64 @@ public class UpdateUserByAdminHandler : IUpdateUserByAdminHandler
             throw new KeyNotFoundException("El usuario indicado no existe.");
         }
 
-        user.Email = command.Email;
-        user.UserName = command.Email;
-        user.Name = command.Name;
-        user.Surname = command.Surname;
-        user.PhoneNumber = command.PhoneNumber;
-        user.ClinicId = command.ClinicId;
-
-        var updateResult = await _userManager.UpdateAsync(user);
-        if (!updateResult.Succeeded)
-        {
-            throw new InvalidOperationException(string.Join(" ", updateResult.Errors.Select(error => error.Description)));
-        }
-
         var normalizedRole = ResolveRole(command.Role);
-        var currentRoles = await _userManager.GetRolesAsync(user);
-        if (!string.IsNullOrWhiteSpace(normalizedRole) && !currentRoles.Contains(normalizedRole))
+        await ValidateProfessionalDataIfNeeded(command, normalizedRole);
+
+        await _unitOfWork.BeginTransactionAsync();
+        IList<string> currentRoles;
+
+        try
         {
-            if (currentRoles.Count > 0)
+            user.Email = command.Email;
+            user.UserName = command.Email;
+            user.Name = command.Name;
+            user.Surname = command.Surname;
+            user.PhoneNumber = command.PhoneNumber;
+            user.ClinicId = command.ClinicId;
+
+            var updateResult = await _userManager.UpdateAsync(user);
+            EnsureSucceeded(updateResult);
+
+            currentRoles = await _userManager.GetRolesAsync(user);
+            if (!string.IsNullOrWhiteSpace(normalizedRole) && !currentRoles.Contains(normalizedRole))
             {
-                var removeResult = await _userManager.RemoveFromRolesAsync(user, currentRoles);
-                if (!removeResult.Succeeded)
+                if (currentRoles.Count > 0)
                 {
-                    throw new InvalidOperationException(string.Join(" ", removeResult.Errors.Select(error => error.Description)));
+                    var removeResult = await _userManager.RemoveFromRolesAsync(user, currentRoles);
+                    EnsureSucceeded(removeResult);
                 }
+
+                var addResult = await _userManager.AddToRoleAsync(user, normalizedRole);
+                EnsureSucceeded(addResult);
             }
 
-            var addResult = await _userManager.AddToRoleAsync(user, normalizedRole);
-            if (!addResult.Succeeded)
+            if (string.Equals(normalizedRole, UserRoles.Professional, StringComparison.OrdinalIgnoreCase))
             {
-                throw new InvalidOperationException(string.Join(" ", addResult.Errors.Select(error => error.Description)));
-            }
-        }
-
-        if (string.Equals(normalizedRole, UserRoles.Professional, StringComparison.OrdinalIgnoreCase))
-        {
-            if (!command.SpecialityId.HasValue)
-            {
-                throw new InvalidOperationException("La especialidad es obligatoria para un profesional.");
-            }
-
-            var licence = command.Licence?.Trim();
-            if (string.IsNullOrWhiteSpace(licence))
-            {
-                throw new InvalidOperationException("La matricula es obligatoria para un profesional.");
-            }
-
-            var specialityExists = await _repositorySpecialityQuery.Exists(command.SpecialityId.Value);
-            if (!specialityExists)
-            {
-                throw new KeyNotFoundException("La especialidad indicada no existe.");
-            }
-
-            var professional = await _repositoryProfessionalCommand.GetByUserId(user.Id);
-            if (professional is null)
-            {
-                await _repositoryProfessionalCommand.Create(new Professional
+                var professional = await _repositoryProfessionalCommand.GetByUserId(user.Id);
+                if (professional is null)
                 {
-                    UserId = user.Id,
-                    SpecialityId = command.SpecialityId.Value,
-                    Licence = licence
-                });
-            }
-            else
-            {
-                professional.SpecialityId = command.SpecialityId.Value;
-                professional.Licence = licence;
+                    await _repositoryProfessionalCommand.Create(new Professional
+                    {
+                        UserId = user.Id,
+                        SpecialityId = command.SpecialityId!.Value,
+                        Licence = command.Licence!.Trim()
+                    });
+                }
+                else
+                {
+                    professional.SpecialityId = command.SpecialityId!.Value;
+                    professional.Licence = command.Licence!.Trim();
+                }
+
+                await _repositoryProfessionalCommand.Save();
             }
 
-            await _repositoryProfessionalCommand.Save();
+            await _unitOfWork.CommitTransactionAsync();
+        }
+        catch
+        {
+            await _unitOfWork.RollbackTransactionAsync();
+            throw;
         }
 
         return new UserUpdatedByAdminResponse
@@ -112,6 +105,38 @@ public class UpdateUserByAdminHandler : IUpdateUserByAdminHandler
             Surname = user.Surname,
             Role = normalizedRole ?? currentRoles.FirstOrDefault() ?? string.Empty
         };
+    }
+
+    private async Task ValidateProfessionalDataIfNeeded(UpdateUserByAdminCommand command, string? normalizedRole)
+    {
+        if (!string.Equals(normalizedRole, UserRoles.Professional, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        if (!command.SpecialityId.HasValue)
+        {
+            throw new InvalidOperationException("La especialidad es obligatoria para un profesional.");
+        }
+
+        if (string.IsNullOrWhiteSpace(command.Licence))
+        {
+            throw new InvalidOperationException("La matricula es obligatoria para un profesional.");
+        }
+
+        var specialityExists = await _repositorySpecialityQuery.Exists(command.SpecialityId.Value);
+        if (!specialityExists)
+        {
+            throw new KeyNotFoundException("La especialidad indicada no existe.");
+        }
+    }
+
+    private static void EnsureSucceeded(IdentityResult result)
+    {
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException(string.Join(" ", result.Errors.Select(error => error.Description)));
+        }
     }
 
     private static string? ResolveRole(string role)

@@ -1,9 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace Domain.Entities
 {
     public class Appointment
@@ -20,7 +14,7 @@ namespace Domain.Entities
         public DateTime? PaidAt { get; set; }
         public bool IsSpecialAppointment { get; set; } = false;
         public string Reason { get; set; } = string.Empty;
-        public bool Checked { get; set; } = false; 
-        public Session Session { get; set; } = null!;
+        public bool Checked { get; set; } = false;
+        public Session? Session { get; set; }
     }
 }

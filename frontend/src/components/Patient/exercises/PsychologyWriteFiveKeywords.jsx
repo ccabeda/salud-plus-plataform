@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import ExerciseTimer from './ExerciseTimer';
 
 export default function PsychologyWriteFiveKeywords({ onComplete, onCancel, configuration }) {
@@ -9,13 +9,13 @@ export default function PsychologyWriteFiveKeywords({ onComplete, onCancel, conf
   const [keywords, setKeywords] = useState(() => Array.from({ length: requiredCount }, () => ''));
   const [isFinished, setIsFinished] = useState(false);
   const hasSubmittedRef = useRef(false);
-  const isValidKeyword = (keyword) => keyword.trim().length >= minCharacters;
-  const completedCount = useMemo(() => keywords.filter(isValidKeyword).length, [keywords]);
+  const isValidKeyword = useCallback((keyword) => keyword.trim().length >= minCharacters, [minCharacters]);
+  const completedCount = useMemo(() => keywords.filter(isValidKeyword).length, [isValidKeyword, keywords]);
   const wordErrors = useMemo(() => keywords.map((keyword) => {
     const trimmedKeyword = keyword.trim();
     if (trimmedKeyword.length === 0) return null;
     return trimmedKeyword.length < minCharacters ? `Mínimo ${minCharacters} caracteres` : null;
-  }), [keywords]);
+  }), [keywords, minCharacters]);
   const canSubmit = completedCount === requiredCount && !isFinished;
   const buildPayload = (timedOut) => JSON.stringify({
     assignedContent: { prompt, requiredCount, minCharacters, seconds },

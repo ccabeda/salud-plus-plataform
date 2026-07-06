@@ -1,22 +1,24 @@
-﻿using Application.DTOs;
+using Application.DTOs;
 using Application.Interfaces.IRepository.IQuery;
-using Application.UseCases._Appointment.Queries;
+using Application.Interfaces.IService;
+using Application.UseCases.Appointments.Queries;
 using Domain.Entities;
-using Domain.Enum;
+using Domain.Enums;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using Org.BouncyCastle.Asn1.X509;
-using static Domain.Enum.SessionEnums;
+using static Domain.Enums.SessionEnums;
 
 namespace Infrastructure.Repositories.Queries
 {
     public class RepositoryAppointmentQuery : IRepositoryAppointmentQuery
     {
         private readonly AppDbContext _context;
+        private readonly IDateTimeProvider _dateTimeProvider;
 
-        public RepositoryAppointmentQuery(AppDbContext context)
+        public RepositoryAppointmentQuery(AppDbContext context, IDateTimeProvider dateTimeProvider)
         {
             _context = context;
+            _dateTimeProvider = dateTimeProvider;
         }
 
         public async Task<bool> ExistAppointmentById(Guid id, CancellationToken ct = default) =>
@@ -97,7 +99,7 @@ namespace Infrastructure.Repositories.Queries
         public async Task<List<Appointment>> GetActiveByPatientIdAsync(int patientId, CancellationToken ct)
         {
             return await _context.Appointments.AsNoTracking()
-            .Where(a => a.PatientId == patientId && a.EndAt >= DateTime.UtcNow && a.IsPaid == false)
+            .Where(a => a.PatientId == patientId && a.EndAt >= _dateTimeProvider.UtcNow && a.IsPaid == false)
             .OrderBy(a => a.StartAt)
             .ToListAsync(ct);
         }
@@ -105,7 +107,7 @@ namespace Infrastructure.Repositories.Queries
         public async Task<List<Appointment>> GetActiveByProfessionalIdAsync(int professionalId, CancellationToken ct)
         {
             return await _context.Appointments.AsNoTracking()
-                .Where(a => a.ProfessionalId == professionalId && a.EndAt >= DateTime.UtcNow)
+                .Where(a => a.ProfessionalId == professionalId && a.EndAt >= _dateTimeProvider.UtcNow)
                 .OrderBy(a => a.StartAt)
                 .ToListAsync(ct);
         }
@@ -122,7 +124,8 @@ namespace Infrastructure.Repositories.Queries
             .AsNoTracking()
             .Where(a =>
                 a.PatientId == patientId &&
-                a.EndAt >= DateTime.UtcNow &&
+                a.EndAt >= _dateTimeProvider.UtcNow &&
+                a.Session != null &&
                 a.Session.Discipline == discipline)
             .OrderBy(a => a.StartAt)
             .ToListAsync(ct);
@@ -130,7 +133,7 @@ namespace Infrastructure.Repositories.Queries
 
         public async Task<List<Appointment>> GetTodayByProfessionalIdAsync(int professionalId, CancellationToken ct)
         {
-            var today = DateTime.UtcNow.Date;
+            var today = _dateTimeProvider.UtcNow.Date;
             var tomorrow = today.AddDays(1);
 
             var appointments = await _context.Appointments
@@ -145,7 +148,7 @@ namespace Infrastructure.Repositories.Queries
 
             foreach (var appointment in appointments.Where(appointment => appointment.Session is not null))
             {
-                appointment.Session.Appointment = null!;
+                appointment.Session!.Appointment = null!;
             }
 
             return appointments;
@@ -158,7 +161,7 @@ namespace Infrastructure.Repositories.Queries
                 .AsNoTracking()
                 .Where(a =>
                     a.PatientId == patientId &&
-                    a.StartAt >= DateTime.UtcNow)
+                    a.StartAt >= _dateTimeProvider.UtcNow)
                 .OrderBy(a => a.StartAt)
                 .FirstOrDefaultAsync(ct);
         }
@@ -167,7 +170,7 @@ namespace Infrastructure.Repositories.Queries
         {
             var appointmentIds = await _context.Appointments
                 .AsNoTracking()
-                .Where(a => patientsIds.Contains(a.PatientId) && a.StartAt >= DateTime.UtcNow)
+                .Where(a => patientsIds.Contains(a.PatientId) && a.StartAt >= _dateTimeProvider.UtcNow)
                 .GroupBy(a => a.PatientId)
                 .Select(g => g.OrderBy(a => a.StartAt).Select(a => a.Id).FirstOrDefault())
                 .Where(id => id != default)
@@ -184,7 +187,7 @@ namespace Infrastructure.Repositories.Queries
 
         public async Task<List<Appointment>> GetAppointmentsForNotificationAsync(int inHowManyDays ,CancellationToken ct) 
         {
-            var day = DateTime.UtcNow.Date.AddDays(inHowManyDays);
+            var day = _dateTimeProvider.UtcNow.Date.AddDays(inHowManyDays);
             var nextDay = day.AddDays(1);
 
             return await _context.Appointments
@@ -195,7 +198,7 @@ namespace Infrastructure.Repositories.Queries
 
         public async Task<List<Appointment>> GetByProfessionalsIdsAndMonthAsync(List<int> professionalsIds, GetActiveAppointmentsByDisciplineQuery query, CancellationToken ct)
         {
-            DateTime today = DateTime.UtcNow.Date;
+            DateTime today = _dateTimeProvider.UtcNow.Date;
             return await _context.Appointments
             .AsNoTracking()
 
@@ -230,7 +233,7 @@ namespace Infrastructure.Repositories.Queries
                 .AsNoTracking()
                 .CountAsync(a => a.PatientId == patientId && 
                 a.Asistence == false && 
-                a.EndAt < DateTime.UtcNow, ct );
+                a.EndAt < _dateTimeProvider.UtcNow, ct );
         }
 
         public async Task<List<SpecialAppointmentDto>> GetSpecialAppointmentsByProfessionalIdAsync(int professionalId, CancellationToken ct)
@@ -240,7 +243,7 @@ namespace Infrastructure.Repositories.Queries
            .Where(a =>
                a.ProfessionalId == professionalId &&
                a.IsSpecialAppointment &&
-               a.EndAt >= DateTime.UtcNow)
+               a.EndAt >= _dateTimeProvider.UtcNow)
            .OrderBy(a => a.StartAt)
            .Select(a => new SpecialAppointmentDto
            {
@@ -296,11 +299,11 @@ namespace Infrastructure.Repositories.Queries
 
         public async Task<Dictionary<int, List<(Guid AppointmentId, DateTime StartAt)>>> GetAppointmentsForAbsenceAlertAsync(CancellationToken ct)
         {
-            var today = DateTime.UtcNow.Date;
+            var today = _dateTimeProvider.UtcNow.Date;
 
             var result = await _context.Appointments
                 .AsNoTracking()
-                .Where(a => a.StartAt <= DateTime.UtcNow)
+                .Where(a => a.StartAt <= _dateTimeProvider.UtcNow)
                 .GroupBy(a => a.PatientId)
                 .Select(g => new
                 {

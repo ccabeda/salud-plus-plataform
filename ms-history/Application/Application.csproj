@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -15,10 +15,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Interfaces\Handlers\_AuditLogs\" />
-    <Folder Include="UseCases\_AuditLogs\Commands\" />
-    <Folder Include="UseCases\_AuditLogs\Handlers\" />
-    <Folder Include="UseCases\_AuditLogs\Queries\" />
+    <Folder Include="Interfaces\Handlers\AuditLogs\" />
+    <Folder Include="UseCases\AuditLogs\Commands\" />
+    <Folder Include="UseCases\AuditLogs\Handlers\" />
+    <Folder Include="UseCases\AuditLogs\Queries\" />
   </ItemGroup>
 
 </Project>

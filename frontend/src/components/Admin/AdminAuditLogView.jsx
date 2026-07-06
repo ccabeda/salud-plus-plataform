@@ -285,6 +285,7 @@ function extractProfessionalIdsFromDetails(value) {
       });
     }
   } catch {
+    ids.clear();
   }
 
   rawValue.replace(/(professionalId|profesionalId|professional|profesional)\s*:\s*(\d+)/gi, (match, key, idValue) => {
@@ -583,7 +584,7 @@ export default function AdminAuditLogView({ onBack }) {
           return next;
         });
       })
-      .catch(() => {});
+      .catch(() => undefined);
 
     return () => {
       isMounted = false;

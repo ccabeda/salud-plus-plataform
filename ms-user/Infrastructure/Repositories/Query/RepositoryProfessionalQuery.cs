@@ -17,6 +17,7 @@ public class RepositoryProfessionalQuery : IRepositoryProfessionalQuery
     public async Task<ProfessionalDetailResponse?> GetById(int id)
     {
         return await _context.Professionals
+            .AsNoTracking()
             .Where(professional => professional.Id == id)
             .Select(professional => new ProfessionalDetailResponse
             {
@@ -39,6 +40,7 @@ public class RepositoryProfessionalQuery : IRepositoryProfessionalQuery
     public async Task<List<ProfessionalByDisciplineResponse>> GetByDiscipline(int disciplineId, int? clinicId)
     {
         var query = _context.Professionals
+            .AsNoTracking()
             .Where(professional => professional.Speciality.DisciplineId == disciplineId);
 
         if (clinicId is not null)

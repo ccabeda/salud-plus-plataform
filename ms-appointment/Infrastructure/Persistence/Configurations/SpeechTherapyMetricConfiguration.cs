@@ -1,5 +1,5 @@
-﻿using Domain.Entities;
-using Domain.Enum;
+using Domain.Entities;
+using Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;
@@ -48,7 +48,7 @@ namespace Infrastructure.Persistence.Configurations
                 .HasMaxLength(30)
                 .IsRequired();
 
-            builder.Property(s => s.AuditoryComprehencion)
+            builder.Property(s => s.AuditoryComprehension)
                 .HasConversion<string>()
                 .HasMaxLength(30)
                 .IsRequired();

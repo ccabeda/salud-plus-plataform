@@ -1,4 +1,5 @@
 import { getAppointmentUrl } from '../config/apiConfig';
+import { readApiError } from './apiErrorService';
 
 export function getAppointmentBaseUrl() {
   return getAppointmentUrl();
@@ -9,19 +10,7 @@ export function getAppointmentAuthHeaders(token) {
 }
 
 export async function getAppointmentErrorMessage(response, fallback) {
-  if (response.status === 401 || response.status === 403) {
-    return 'No tenés permisos para realizar esta acción.';
-  }
-
-  const contentType = response.headers.get('content-type') ?? '';
-
-  if (contentType.includes('application/json')) {
-    const data = await response.json().catch(() => null);
-    return data?.message ?? data?.Message ?? data?.title ?? data?.Title ?? fallback;
-  }
-
-  const text = await response.text();
-  return text || fallback;
+  return readApiError(response, fallback);
 }
 
 export async function fetchAppointmentJson(path, token, options = {}) {

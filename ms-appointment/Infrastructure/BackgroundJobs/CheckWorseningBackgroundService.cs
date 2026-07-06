@@ -1,13 +1,9 @@
-﻿using Application.Interfaces.IHandler;
-using Application.UseCases._Session.Commands;
-using Application.UseCases._Session.Handlers;
+using Application.Interfaces.IHandler;
+using Application.UseCases.Sessions.Commands;
+using Application.UseCases.Sessions.Handlers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.BackgroundJobs
 {
@@ -15,11 +11,16 @@ namespace Infrastructure.BackgroundJobs
     {
         private readonly IServiceProvider _serviceProvider;
         private readonly CheckPatientWorseningQueue _queue;
+        private readonly ILogger<CheckWorseningBackgroundService> _logger;
 
-        public CheckWorseningBackgroundService(IServiceProvider serviceProvider, CheckPatientWorseningQueue queue)
+        public CheckWorseningBackgroundService(
+            IServiceProvider serviceProvider,
+            CheckPatientWorseningQueue queue,
+            ILogger<CheckWorseningBackgroundService> logger)
         {
             _serviceProvider = serviceProvider;
             _queue = queue;
+            _logger = logger;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -33,9 +34,9 @@ namespace Infrastructure.BackgroundJobs
 
                     await checkHandler.HandleAsync(new CheckPatientEvolutionCommand { AppointmentId = checkPatient.AppointmentId });
                 }
-                catch (Exception e) 
+                catch (Exception ex) 
                 {
-                    Console.WriteLine($"Error prosesando el checkeo de empeoramiento: {e.Message}");
+                    _logger.LogError(ex, "Error procesando el chequeo de empeoramiento del paciente.");
                 }
             }
         }

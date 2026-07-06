@@ -19,6 +19,7 @@ public class RepositoryUserQuery : IRepositoryUserQuery
     public async Task<User?> GetById(int id)
     {
         return await _context.Users
+            .AsNoTracking()
             .Include(user => user.Patient)
             .Include(user => user.Professional)
             .FirstOrDefaultAsync(user => user.Id == id);
@@ -27,9 +28,10 @@ public class RepositoryUserQuery : IRepositoryUserQuery
     public async Task<string?> GetRoleByUserId(int userId)
     {
         return await _context.UserRoles
+            .AsNoTracking()
             .Where(userRole => userRole.UserId == userId)
             .Join(
-                _context.Roles,
+                _context.Roles.AsNoTracking(),
                 userRole => userRole.RoleId,
                 role => role.Id,
                 (_, role) => role.Name)
@@ -38,7 +40,9 @@ public class RepositoryUserQuery : IRepositoryUserQuery
 
     public async Task<PagedResultResponse<UserListItemResponse>> GetUsers(string? name, string? email, string? role, int? specialityId, int? clinicId, bool includeServiceAccounts, int page, int pageSize)
     {
-        var query = _context.Users.AsQueryable();
+        var query = _context.Users
+            .AsNoTracking()
+            .AsQueryable();
 
         if (clinicId is not null)
         {
@@ -61,17 +65,17 @@ public class RepositoryUserQuery : IRepositoryUserQuery
         {
             query =
                 from user in query
-                join userRole in _context.UserRoles on user.Id equals userRole.UserId
-                join identityRole in _context.Roles on userRole.RoleId equals identityRole.Id
+                join userRole in _context.UserRoles.AsNoTracking() on user.Id equals userRole.UserId
+                join identityRole in _context.Roles.AsNoTracking() on userRole.RoleId equals identityRole.Id
                 where identityRole.Name == role
                 select user;
         }
         else if (!includeServiceAccounts)
         {
             query = query.Where(user =>
-                !_context.UserRoles
+                !_context.UserRoles.AsNoTracking()
                     .Join(
-                        _context.Roles,
+                        _context.Roles.AsNoTracking(),
                         userRole => userRole.RoleId,
                         identityRole => identityRole.Id,
                         (userRole, identityRole) => new { userRole.UserId, identityRole.Name })
@@ -83,7 +87,7 @@ public class RepositoryUserQuery : IRepositoryUserQuery
         {
             query =
                 from user in query
-                join professional in _context.Professionals on user.Id equals professional.UserId
+                join professional in _context.Professionals.AsNoTracking() on user.Id equals professional.UserId
                 where professional.SpecialityId == specialityId.Value
                 select user;
         }
@@ -92,15 +96,17 @@ public class RepositoryUserQuery : IRepositoryUserQuery
 
         var items = await (
                 from user in query
-                join userRole in _context.UserRoles on user.Id equals userRole.UserId
-                join identityRole in _context.Roles on userRole.RoleId equals identityRole.Id
-                join professional in _context.Professionals on user.Id equals professional.UserId into professionalGroup
+                join userRole in _context.UserRoles.AsNoTracking() on user.Id equals userRole.UserId
+                join identityRole in _context.Roles.AsNoTracking() on userRole.RoleId equals identityRole.Id
+                join patient in _context.Patients.AsNoTracking() on user.Id equals patient.UserId into patientGroup
+                from patient in patientGroup.DefaultIfEmpty()
+                join professional in _context.Professionals.AsNoTracking() on user.Id equals professional.UserId into professionalGroup
                 from professional in professionalGroup.DefaultIfEmpty()
                 orderby user.Id
                 select new UserListItemResponse
                 {
                     Id = user.Id,
-                    PatientId = user.Patient != null ? user.Patient.Id : null,
+                    PatientId = patient != null ? patient.Id : null,
                     ClinicId = user.ClinicId,
                     Email = user.Email ?? string.Empty,
                     Name = user.Name,
@@ -123,11 +129,11 @@ public class RepositoryUserQuery : IRepositoryUserQuery
         };
     }
 
-    public async Task<List<User?>> GetSecretariesByClinicId(int clinicId, CancellationToken ct)
+    public async Task<List<User>> GetSecretariesByClinicId(int clinicId, CancellationToken ct)
     {
         return await (from user in _context.Users
-                      join userRole in _context.UserRoles on user.Id equals userRole.UserId
-                      join role in _context.Roles on userRole.RoleId equals role.Id
+                      join userRole in _context.UserRoles.AsNoTracking() on user.Id equals userRole.UserId
+                      join role in _context.Roles.AsNoTracking() on userRole.RoleId equals role.Id
                       where role.Name == UserRoles.Secretary && user.ClinicId == clinicId
                       select user)
                       .ToListAsync(ct);
